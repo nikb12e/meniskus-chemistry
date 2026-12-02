@@ -1,0 +1,58 @@
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><defs id="svgDefs"></defs></svg>
+
+<div class="app" id="app">
+  <header class="top">
+    <a class="brand" href="#home" aria-label="Meniskus, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path class="bm-liq" d="M9.5 15.5Q16 20.5 22.500 15.5V22a6.5 6.5 0 0 1-13 0z"/>
+        <path class="bm-glass" d="M9 4.500V22a7 7 0 0 0 14 0V4.500"/>
+        <path class="bm-glass" d="M6.500 4.500h19"/>
+      </svg>
+      <span class="brand-name">Meniskus</span>
+      <span class="brand-sub">chemistry</span>
+    </a>
+    <div class="top-r">
+      <a class="top-meter" id="topMeter" href="#progress" aria-label="Overall progress"></a>
+    </div>
+  </header>
+
+  <main id="view" class="view" tabindex="-1"></main>
+
+  <footer class="foot">
+    <p>Introductory chemistry, chapters 01 to 07. Open source, made by <a href="https://xtrslab.com">XTRSLAB</a>.</p>
+    <p class="foot-links">
+      <a href="#progress">Progress</a>
+      <a href="#design">About the Meniskus design</a>
+      <button type="button" class="linkbtn" id="resetBtn">Reset progress</button>
+      <span class="mono">Progress is saved in this browser.</span>
+    </p>
+    <div class="confirm" id="resetConfirm" hidden>
+      <span>Delete all progress (reading, quiz, cards)?</span>
+      <button type="button" class="btn btn--sm" id="resetNo">No</button>
+      <button type="button" class="btn btn--sm btn--danger" id="resetYes">Delete</button>
+    </div>
+  </footer>
+</div>
+
+<nav class="dock" id="dock" aria-label="Main navigation">
+  <span class="dock-drop" id="dockDrop" aria-hidden="true"></span>
+  <a href="#home" data-nav="home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 4.500h17M6.500 4.500v11.500a2.500 2.500 0 0 0 5 0V4.500M12.500 4.500v11.500a2.500 2.500 0 0 0 5 0V4.500M6.500 12h5M12.500 9.500h5"/></svg>
+    <span>Learn</span>
+  </a>
+  <a href="#cards" data-nav="cards">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7.500V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-1.500"/><rect x="4" y="7.500" width="12.500" height="12.500" rx="2.200"/><path d="M7.500 12.500h5.500M7.500 15.500h3.500"/></svg>
+    <span>Cards</span>
+  </a>
+  <a href="#quiz" data-nav="quiz">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.600 4.300 6.200 7.300 6.200 10.600a6.200 6.200 0 0 1-12.400 0C5.800 10.300 8.400 7.300 12 3z"/><path d="M9.300 13.700l2 2 3.600-4.200"/></svg>
+    <span>Quiz</span>
+  </a>
+  <a href="#lab" data-nav="lab">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.500h6M10 3.500v5.800L4.800 18a2 2 0 0 0 1.700 3h11a2 2 0 0 0 1.700-3L14 9.300V3.500M7.400 15.500h9.200"/></svg>
+    <span>Lab</span>
+  </a>
+</nav>
+
+<div class="flood" id="flood" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>

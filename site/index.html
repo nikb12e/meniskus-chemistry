@@ -1,0 +1,2165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Meniskus Chemistry</title>
+<meta name="description" content="Introductory chemistry in seven chapters, with quizzes, flashcards and an interactive lab. Progress is saved in your browser.">
+<meta name="theme-color" content="#ECF0F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A1017" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://meniskus-chemistry.pages.dev/">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Meniskus Chemistry">
+<meta property="og:description" content="Introductory chemistry in seven chapters, with quizzes, flashcards and an interactive lab. Progress is saved in your browser.">
+<meta property="og:url" content="https://meniskus-chemistry.pages.dev/">
+<meta property="og:image" content="https://meniskus-chemistry.pages.dev/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_GB">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Martian+Mono:wght@400..600&display=swap">
+<style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<style>
+/* ==========================================================================
+   MENISKUS: a UI language for learning chemistry
+   Layout: a porcelain lab bench. Content sits on plates, and state
+   lives in glass vessels: the liquid level is progress.
+   Materials: porcelain (plates), borosilicate (double glass wall), solution.
+   ========================================================================== */
+:root {
+  /* porcelain */
+  --bench: #ECF0F5;
+  --bench-2: #E0E7EF;
+  --plate: #FAFCFE;
+  --plate-2: #F1F5F9;
+  --ink: #0D1A2B;
+  --ink-2: #3F5068;
+  --ink-3: #5C6C83;
+  --line: #D2DBE6;
+  /* borosilicate */
+  --glass: #9DB2C2;
+  --glass-2: #C8D5E0;
+  --etch: #7E94A8;
+  --shine: #FFFFFF;
+  --shine-a: 80%;
+  --shadow: 13 26 43;
+  /* solutions: base / depth (longer light path) / ink for text */
+  --cu: #2D9CF0; --cu-deep: #0B63C9; --cu-ink: #0A59B3;
+  --cr: #FF8A1F; --cr-deep: #C93E0B; --cr-ink: #AD3607;
+  --mn: #B43CD6; --mn-deep: #7A1BA6; --mn-ink: #7719A3;
+  --ni: #19B98A; --ni-deep: #0A7A60; --ni-ink: #076F55;
+  --co: #F0558F; --co-deep: #BF225C; --co-ink: #B01B53;
+  --cy: #F7CB15; --cy-deep: #DB9C00; --cy-ink: #7F5A00;
+  --am: #5257F2; --am-deep: #2B2FB8; --am-ink: #3337C6;
+  /* meaning */
+  --ok: #0C8A5B; --ok-deep: #076444;
+  --bad: #D0342C; --bad-deep: #A1211B;
+  /* theme switches */
+  --btn-mix: 0%;
+  --on-btn: #FFFFFF;
+  --glow: 0%;
+  --grid-a: 55%;
+  --shine-o: .78;
+
+  /* typography */
+  --f-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Instrument Sans", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "Martian Mono", ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+
+  /* shape: open vessel (tight top edge, rounded bottom) */
+  --r-lip: 10px;
+  --r-base: 28px;
+  --r-sm-lip: 9px;
+  --r-sm-base: 19px;
+
+  /* motion: surface tension, pouring */
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --pour: cubic-bezier(.22, .9, .3, 1);
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='10' viewBox='0 0 48 10'%3E%3Cpath d='M0 5Q12 0 24 5T48 5V10H0Z'/%3E%3C/svg%3E");
+  --wave-xl: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='26' viewBox='0 0 160 26'%3E%3Cpath d='M0 13Q40 0 80 13T160 13V26H0Z'/%3E%3C/svg%3E");
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bench: #0A1017; --bench-2: #060A10; --plate: #111922; --plate-2: #18222E;
+    --ink: #E9EFF6; --ink-2: #A9B7C8; --ink-3: #8696AA; --line: #223144;
+    --glass: #445A71; --glass-2: #2A3B4E; --etch: #647A91; --shine: #FFFFFF; --shine-a: 7%; --shadow: 0 0 0;
+    --cu: #4DB4FF; --cu-deep: #1672D9; --cu-ink: #7CC6FF;
+    --cr: #FF9A3D; --cr-deep: #E0561A; --cr-ink: #FFAD66;
+    --mn: #D06BF0; --mn-deep: #8E2FBF; --mn-ink: #DD92F7;
+    --ni: #2FE0A8; --ni-deep: #0E9C78; --ni-ink: #56E8B9;
+    --co: #FF6FA5; --co-deep: #D43873; --co-ink: #FF93BC;
+    --cy: #FFD83A; --cy-deep: #E0A800; --cy-ink: #FFDA5C;
+    --am: #7B80FF; --am-deep: #3D42D6; --am-ink: #A6A9FF;
+    --ok: #3DDC97; --ok-deep: #1FA36B; --bad: #FF6B61; --bad-deep: #D9433A;
+    --btn-mix: 100%; --on-btn: #07101A; --glow: 55%; --grid-a: 40%; --shine-o: .3;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bench: #0A1017; --bench-2: #060A10; --plate: #111922; --plate-2: #18222E;
+  --ink: #E9EFF6; --ink-2: #A9B7C8; --ink-3: #8696AA; --line: #223144;
+  --glass: #445A71; --glass-2: #2A3B4E; --etch: #647A91; --shine: #FFFFFF; --shine-a: 7%; --shadow: 0 0 0;
+  --cu: #4DB4FF; --cu-deep: #1672D9; --cu-ink: #7CC6FF;
+  --cr: #FF9A3D; --cr-deep: #E0561A; --cr-ink: #FFAD66;
+  --mn: #D06BF0; --mn-deep: #8E2FBF; --mn-ink: #DD92F7;
+  --ni: #2FE0A8; --ni-deep: #0E9C78; --ni-ink: #56E8B9;
+  --co: #FF6FA5; --co-deep: #D43873; --co-ink: #FF93BC;
+  --cy: #FFD83A; --cy-deep: #E0A800; --cy-ink: #FFDA5C;
+  --am: #7B80FF; --am-deep: #3D42D6; --am-ink: #A6A9FF;
+  --ok: #3DDC97; --ok-deep: #1FA36B; --bad: #FF6B61; --bad-deep: #D9433A;
+  --btn-mix: 100%; --on-btn: #07101A; --glow: 55%; --grid-a: 40%; --shine-o: .3;
+  color-scheme: dark;
+}
+
+/* solution in context */
+:root, [data-sol="am"] { --sol: var(--am); --sol-deep: var(--am-deep); --sol-ink: var(--am-ink); }
+[data-sol="cu"] { --sol: var(--cu); --sol-deep: var(--cu-deep); --sol-ink: var(--cu-ink); }
+[data-sol="cr"] { --sol: var(--cr); --sol-deep: var(--cr-deep); --sol-ink: var(--cr-ink); }
+[data-sol="mn"] { --sol: var(--mn); --sol-deep: var(--mn-deep); --sol-ink: var(--mn-ink); }
+[data-sol="ni"] { --sol: var(--ni); --sol-deep: var(--ni-deep); --sol-ink: var(--ni-ink); }
+[data-sol="co"] { --sol: var(--co); --sol-deep: var(--co-deep); --sol-ink: var(--co-ink); }
+[data-sol="cy"] { --sol: var(--cy); --sol-deep: var(--cy-deep); --sol-ink: var(--cy-ink); }
+:root, [data-sol] {
+  --sol-btn: color-mix(in oklab, var(--sol) var(--btn-mix), var(--sol-deep));
+  --sol-btn-top: color-mix(in oklab, var(--sol) 26%, var(--sol-btn));
+  --on-sol: var(--on-btn);
+  --sol-pale: color-mix(in oklab, var(--sol) 11%, var(--plate));
+  --sol-edge: color-mix(in oklab, var(--sol) 34%, var(--plate));
+}
+[data-sol="cy"] { --sol-btn: var(--cy); --sol-btn-top: color-mix(in oklab, #fff 30%, var(--cy)); --on-sol: #2A1D00; }
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bench);
+  color: var(--ink);
+  font: 400 1.02rem/1.62 var(--f-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bench); }
+h1, h2, h3, h4 { font-family: var(--f-display); font-weight: 700; line-height: 1.06; letter-spacing: -.02em; margin: 0; text-wrap: balance; font-variation-settings: "wdth" 92; }
+p { margin: 0; }
+a { color: var(--sol-ink); text-underline-offset: .18em; }
+button { font: inherit; color: inherit; }
+sub, sup { font-size: .68em; line-height: 0; }
+table { border-collapse: collapse; }
+:focus-visible { outline: 2.5px solid var(--sol-ink); outline-offset: 3px; border-radius: 6px; }
+.mono { font-family: var(--f-mono); font-size: .78em; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.eyebrow { font: 500 .7rem/1.3 var(--f-mono); letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3); }
+.eyebrow b { color: var(--sol-ink); font-weight: 600; }
+.defs { position: absolute; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.app {
+  max-width: 1140px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 132px;
+}
+
+/* ---------- header ---------- */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 18px 6px; }
+.brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); text-decoration: none; }
+.brand-mark { width: 30px; height: 30px; }
+.bm-glass { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; }
+.bm-liq { fill: var(--sol); transition: fill .6s; }
+.brand-name { font: 750 1.3rem/1 var(--f-display); letter-spacing: -.03em; font-variation-settings: "wdth" 88; }
+.brand-sub { font: 500 .66rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); padding: 5px 0 0 2px; }
+.top-meter { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink-2); font: 500 .72rem/1 var(--f-mono); }
+.top-meter .capillary { width: clamp(64px, 16vw, 140px); }
+
+/* ---------- capillary: horizontal progress ---------- */
+.capillary {
+  position: relative; display: block; height: 10px; border-radius: 99px;
+  background: var(--bench-2);
+  box-shadow: inset 0 0 0 1.5px var(--glass), inset 0 2px 3px rgb(var(--shadow) / .12);
+  overflow: hidden;
+}
+.capillary > i {
+  position: absolute; inset: 2.5px auto 2.5px 2.5px; width: calc((100% - 5px) * var(--v, 0)); min-width: 5px;
+  border-radius: 99px; background: linear-gradient(90deg, var(--sol-deep), var(--sol));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--sol) var(--glow), transparent);
+  transition: width .9s var(--pour);
+}
+.capillary[data-empty="1"] > i { opacity: .35; }
+
+/* ---------- plate ---------- */
+.plate {
+  background: var(--plate);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lip) var(--r-lip) var(--r-base) var(--r-base);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--shine) var(--shine-a), transparent), 0 1px 2px rgb(var(--shadow) / .05), 0 16px 32px -22px rgb(var(--shadow) / .3);
+}
+
+/* ---------- button: a small glass vessel that fills on press ---------- */
+.btn {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center; gap: .5em;
+  min-height: 46px; padding: 0 1.3em;
+  font: 600 .95rem/1.1 var(--f-body); color: var(--ink); text-decoration: none; white-space: nowrap;
+  background: var(--plate);
+  border: 1.5px solid var(--glass);
+  border-radius: var(--r-sm-lip) var(--r-sm-lip) var(--r-sm-base) var(--r-sm-base);
+  box-shadow: inset 0 0 0 3px var(--plate), inset 0 0 0 4px var(--glass-2), 0 8px 16px -12px rgb(var(--shadow) / .5);
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: transform .3s var(--spring), color .2s .06s, border-color .25s;
+}
+.btn::before {
+  content: ""; position: absolute; z-index: -1; inset: -10px 0 0;
+  background: linear-gradient(180deg, var(--sol-btn-top), var(--sol-btn));
+  -webkit-mask: var(--wave) 0 0 / 48px 10px repeat-x, linear-gradient(#000 0 0) 0 9px / 100% calc(100% - 9px) no-repeat;
+          mask: var(--wave) 0 0 / 48px 10px repeat-x, linear-gradient(#000 0 0) 0 9px / 100% calc(100% - 9px) no-repeat;
+  transform: translateY(104%);
+  transition: transform .55s var(--pour);
+  animation: drift 1.8s linear infinite paused;
+}
+.btn svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+@media (hover: hover) {
+  .btn:hover { color: var(--on-sol); border-color: var(--sol-btn); }
+  .btn:hover::before { transform: translateY(0); animation-play-state: running; }
+}
+.btn:active { transform: scale(1.045, .93); }
+.btn[disabled] { opacity: .45; pointer-events: none; }
+.btn--fill {
+  color: var(--on-sol); border-color: color-mix(in oklab, var(--sol-btn) 82%, #000);
+  background: linear-gradient(180deg, var(--sol-btn-top), var(--sol-btn));
+  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .34), inset 0 -10px 14px -10px rgb(0 0 0 / .3), 0 10px 20px -10px color-mix(in srgb, var(--sol-btn) 80%, transparent), 0 0 22px -4px color-mix(in srgb, var(--sol) var(--glow), transparent);
+}
+.btn--fill::before { inset: 46% 0 0; background: rgb(255 255 255 / .17); transform: none; transition: inset .5s var(--pour); }
+@media (hover: hover) { .btn--fill:hover::before { inset: 22% 0 0; transform: none; } }
+.btn--sm { min-height: 36px; padding: 0 .95em; font-size: .84rem; border-radius: 8px 8px 15px 15px; }
+.btn--lg { min-height: 54px; padding: 0 1.6em; font-size: 1.02rem; }
+.btn--danger { --sol-btn: var(--bad-deep); --sol-btn-top: var(--bad); --on-sol: #fff; }
+.linkbtn { background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink-2); text-decoration: underline; text-underline-offset: .18em; font-size: inherit; }
+@keyframes drift {
+  to { -webkit-mask-position: 48px 0, 0 9px; mask-position: 48px 0, 0 9px; }
+}
+
+/* ---------- drop (label) and picker ---------- */
+.chip {
+  display: inline-flex; align-items: center; gap: .45em;
+  font: 500 .68rem/1 var(--f-mono); letter-spacing: -.01em; white-space: nowrap;
+  padding: .5em .8em; border-radius: 99px;
+  color: var(--sol-ink); background: var(--sol-pale); border: 1px solid var(--sol-edge);
+}
+.chip::before { content: ""; width: .62em; height: .62em; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: linear-gradient(180deg, var(--sol), var(--sol-deep)); box-shadow: 0 0 6px color-mix(in srgb, var(--sol) var(--glow), transparent); }
+.chip--plain { color: var(--ink-2); background: var(--plate-2); border-color: var(--line); }
+.chip--plain::before { display: none; }
+.picks { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick {
+  min-height: 38px; padding: 0 .95em; border-radius: 99px; cursor: pointer;
+  font: 600 .84rem/1 var(--f-body); color: var(--ink-2);
+  background: var(--plate); border: 1.5px solid var(--glass-2);
+  transition: transform .3s var(--spring), background .25s, color .2s, border-color .2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.pick .mono { font-size: .82em; opacity: .75; margin-right: .2em; }
+.pick:active { transform: scale(1.06, .92); }
+.pick[aria-pressed="true"], .pick[aria-selected="true"] {
+  color: var(--on-sol); border-color: var(--sol-btn);
+  background: linear-gradient(180deg, var(--sol-btn-top), var(--sol-btn));
+  box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--sol-btn) 80%, transparent), 0 0 16px -4px color-mix(in srgb, var(--sol) var(--glow), transparent);
+}
+
+/* ---------- vessels (SVG) ---------- */
+.vessel { display: block; overflow: visible; }
+.v-glass { fill: color-mix(in srgb, var(--plate) 62%, transparent); stroke: var(--glass); stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; }
+.v-inner { fill: none; stroke: var(--glass-2); stroke-width: 1; }
+.v-lip { fill: var(--plate); stroke: var(--glass); stroke-width: 1.6; }
+.v-shine { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; opacity: var(--shine-o); }
+.v-shine--2 { stroke-width: 1.6; opacity: .3; }
+.v-surf { fill: none; stroke: #fff; stroke-width: 1.3; opacity: .55; }
+.v-tick { stroke: var(--ink); stroke-width: 1; opacity: .34; }
+.v-num { font: 500 7px var(--f-mono); fill: var(--ink-3); }
+.v-glow { filter: drop-shadow(0 0 7px color-mix(in srgb, var(--sol) var(--glow), transparent)); }
+.bub { fill: #fff; opacity: 0; animation: bub var(--dur, 1.6s) ease-in forwards; }
+@keyframes bub { 12% { opacity: .75; } 80% { opacity: .6; } to { transform: translate(var(--dx, 0), var(--dy, -60px)); opacity: 0; } }
+
+/* CSS liquid for rectangular vessels */
+.liq {
+  position: absolute; inset: auto 0 0; height: calc(var(--level, .5) * 100%);
+  background: linear-gradient(180deg, var(--sol), var(--sol-deep));
+  -webkit-mask: var(--wave) 0 0 / 48px 10px repeat-x, linear-gradient(#000 0 0) 0 9px / 100% calc(100% - 9px) no-repeat;
+          mask: var(--wave) 0 0 / 48px 10px repeat-x, linear-gradient(#000 0 0) 0 9px / 100% calc(100% - 9px) no-repeat;
+  animation: drift 3.4s linear infinite;
+  transition: height 1s var(--pour);
+}
+
+/* ---------- view ---------- */
+.view { outline: none; }
+.view > * { animation: rise .5s var(--pour) both; }
+.view > *:nth-child(2) { animation-delay: .05s; }
+.view > *:nth-child(3) { animation-delay: .1s; }
+.view > *:nth-child(4) { animation-delay: .15s; }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+.sec-title { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 46px 0 16px; }
+.sec-title h2 { font-size: clamp(1.5rem, 3.4vw, 2rem); }
+.sec-title p { color: var(--ink-2); font-size: .95rem; }
+
+/* ---------- home ---------- */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); grid-template-areas: 'top rack' 'stats rack'; gap: 0 clamp(20px, 4vw, 56px); align-items: center; padding-block: clamp(18px, 4vw, 44px) 8px; }
+.hero-top { grid-area: top; align-self: end; } .hero-stats { grid-area: stats; align-self: start; } .rack-wrap { grid-area: rack; }
+.hero h1 { font-size: clamp(2.5rem, 6.4vw, 4.5rem); font-weight: 800; letter-spacing: -.035em; line-height: .96; font-variation-settings: "wdth" 84; margin: 14px 0 18px; }
+.hero h1 em { font-style: normal; color: var(--sol-ink); }
+.hero-lead { color: var(--ink-2); font-size: 1.08rem; max-width: 34em; }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+.hero-stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 10px clamp(16px, 4vw, 34px); margin-top: 30px; padding-top: 20px; border-top: 1px dashed var(--line); }
+.stat b { display: block; font: 700 1.7rem/1 var(--f-display); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.stat b small { font: 500 .72rem var(--f-mono); color: var(--ink-3); margin-left: .3em; letter-spacing: 0; }
+.stat > span { font-size: .82rem; color: var(--ink-3); }
+
+.rack-wrap { position: relative; }
+.rack-wrap::before { /* graph paper */
+  content: ""; position: absolute; inset: -24px -10px -8px; z-index: 0; pointer-events: none;
+  background:
+    linear-gradient(color-mix(in srgb, var(--line) var(--grid-a), transparent) 1px, transparent 1px) 0 0 / 100% 12px,
+    linear-gradient(90deg, color-mix(in srgb, var(--line) var(--grid-a), transparent) 1px, transparent 1px) 0 0 / 12px 100%;
+  -webkit-mask: radial-gradient(ellipse 62% 60% at 50% 46%, #000 30%, transparent 78%);
+          mask: radial-gradient(ellipse 62% 60% at 50% 46%, #000 30%, transparent 78%);
+}
+.rack { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(2px, 1vw, 10px); padding: 8px clamp(4px, 1.4vw, 16px) 0; }
+.rack-bar { /* rack bar */
+  position: absolute; z-index: 2; left: 0; right: 0; top: var(--bar-y, 72px); height: 15px; border-radius: 5px 5px 9px 9px;
+  background: color-mix(in srgb, var(--plate) 86%, transparent); border: 1.5px solid var(--glass);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--shine) var(--shine-a), transparent), 0 8px 14px -8px rgb(var(--shadow) / .35);
+  pointer-events: none;
+}
+.rack-foot { height: 9px; margin: 2px 10px 0; border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--shadow) / .2), transparent); filter: blur(3px); }
+.tube { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; padding: 0; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.tube .vessel { width: 100%; max-width: 62px; height: auto; transition: transform .45s var(--spring); transform-origin: 50% 8%; }
+.tube-pct { font: 500 .66rem/1 var(--f-mono); color: var(--sol-ink); font-variant-numeric: tabular-nums; }
+.tube-no { font: 600 .72rem/1 var(--f-mono); color: var(--ink); margin-top: 4px; }
+.tube-name { font-size: .72rem; line-height: 1.2; color: var(--ink-2); text-align: center; overflow-wrap: anywhere; hyphens: auto; }
+@media (hover: hover) { .tube:hover .vessel { transform: translateY(-8px) rotate(-2.5deg); } .tube:hover .tube-name { color: var(--sol-ink); } }
+.tube:active .vessel { transform: translateY(-3px) scale(.97); }
+
+.next { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: clamp(14px, 3vw, 28px); padding: clamp(16px, 2.6vw, 24px) clamp(16px, 3vw, 30px); margin-top: 36px; }
+.next-no { font: 800 clamp(2.6rem, 7vw, 4rem)/.9 var(--f-display); letter-spacing: -.05em; color: var(--sol-ink); font-variation-settings: "wdth" 78; }
+.next h3 { font-size: clamp(1.2rem, 2.6vw, 1.55rem); margin: 6px 0 4px; }
+.next p { color: var(--ink-2); font-size: .93rem; }
+
+.chapters { list-style: none; margin: 0; padding: 0; overflow: hidden; }
+.chapters li + li { border-top: 1px solid var(--line); }
+.ch-row { display: grid; grid-template-columns: 3.3rem minmax(0, 1fr) minmax(120px, 190px) 1.6rem; align-items: center; gap: clamp(10px, 2.4vw, 26px); padding: 18px clamp(14px, 2.6vw, 28px); color: inherit; text-decoration: none; transition: background .25s; }
+.ch-no { font: 800 2rem/1 var(--f-display); letter-spacing: -.05em; color: var(--sol-ink); font-variation-settings: "wdth" 78; }
+.ch-main h3 { font-size: 1.22rem; margin-bottom: 3px; }
+.ch-main p { color: var(--ink-2); font-size: .9rem; line-height: 1.45; }
+.ch-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.ch-prog { display: grid; gap: 7px; }
+.ch-prog .mono { color: var(--ink-2); display: flex; justify-content: space-between; }
+.ch-go { width: 22px; height: 22px; fill: none; stroke: var(--ink-3); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s var(--spring), stroke .2s; }
+@media (hover: hover) { .ch-row:hover { background: var(--sol-pale); } .ch-row:hover .ch-go { transform: translateX(5px); stroke: var(--sol-ink); } }
+
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.duo-card { display: grid; gap: 8px; padding: 22px clamp(16px, 2.6vw, 26px) 24px; color: inherit; text-decoration: none; transition: transform .35s var(--spring); }
+.duo-card h3 { font-size: 1.3rem; }
+.duo-card p { color: var(--ink-2); font-size: .92rem; }
+.duo-card .eyebrow { margin-bottom: 2px; }
+@media (hover: hover) { .duo-card:hover { transform: translateY(-4px); } }
+
+/* ---------- chapter ---------- */
+.back { display: inline-flex; align-items: center; gap: 6px; margin-top: 18px; font: 500 .74rem/1 var(--f-mono); color: var(--ink-2); text-decoration: none; }
+.back svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ch-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: clamp(16px, 4vw, 48px); align-items: end; padding-block: 18px 30px; border-bottom: 1px dashed var(--line); }
+.ch-head h1 { font-size: clamp(2.3rem, 6.6vw, 4.6rem); font-weight: 800; letter-spacing: -.04em; line-height: .95; font-variation-settings: "wdth" 82; margin: 12px 0 14px; }
+.ch-head .lead { color: var(--ink-2); font-size: 1.08rem; max-width: 36em; }
+.ch-head .hero-cta { margin-top: 22px; }
+.ch-beaker { display: grid; justify-items: center; gap: 4px; width: clamp(120px, 20vw, 176px); }
+.ch-beaker .vessel { width: 100%; height: auto; }
+.ch-beaker b { font: 800 1.9rem/1 var(--f-display); letter-spacing: -.03em; color: var(--sol-ink); font-variant-numeric: tabular-nums; }
+.ch-beaker span { font: 500 .64rem/1.5 var(--f-mono); color: var(--ink-3); text-align: center; }
+
+.ch-body { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: clamp(20px, 4vw, 56px); margin-top: 30px; }
+.toc { position: sticky; top: calc(18px + env(safe-area-inset-top, 0px)); align-self: start; display: grid; gap: 2px; }
+.toc .eyebrow { margin-bottom: 8px; }
+.toc a { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 6px 0; font-size: .88rem; line-height: 1.3; color: var(--ink-2); text-decoration: none; }
+.toc a i { width: 11px; height: 13px; align-self: center; border-radius: 50% 50% 50% 50% / 64% 64% 36% 36%; border: 1.5px solid var(--glass); transition: background .4s, border-color .4s, transform .4s var(--spring); }
+.toc a.is-read i { background: linear-gradient(180deg, var(--sol), var(--sol-deep)); border-color: var(--sol-deep); transform: scale(1.1); box-shadow: 0 0 8px color-mix(in srgb, var(--sol) var(--glow), transparent); }
+.toc a.is-now { color: var(--ink); font-weight: 600; }
+
+.prose { display: grid; gap: 54px; min-width: 0; }
+.sec { display: grid; gap: 16px; scroll-margin-top: 24px; min-width: 0; }
+.sec > h2 { font-size: clamp(1.55rem, 3.6vw, 2.1rem); }
+.sec p { max-width: 66ch; }
+.sec p b, .sec li b { font-weight: 650; }
+.sec h3 { font-size: 1.12rem; letter-spacing: -.01em; margin-top: 4px; }
+.term { color: var(--sol-ink); font-weight: 650; }
+
+.def { padding: 18px 22px 22px; border-radius: var(--r-lip) var(--r-lip) var(--r-base) var(--r-base); background: var(--sol-pale); border: 1px solid var(--sol-edge); display: grid; gap: 6px; }
+.def .eyebrow { color: var(--sol-ink); }
+.def p { font: 500 1.16rem/1.45 var(--f-body); max-width: 60ch; }
+.pts { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; max-width: 66ch; }
+.pts li { position: relative; padding-left: 1.6em; }
+.pts li::before { content: ""; position: absolute; left: .2em; top: .46em; width: .6em; height: .72em; border-radius: 50% 50% 50% 50% / 64% 64% 36% 36%; background: linear-gradient(180deg, var(--sol), var(--sol-deep)); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.tile { padding: 16px 18px 20px; display: grid; gap: 5px; align-content: start; }
+.tile h4 { font-size: 1.08rem; letter-spacing: -.01em; }
+.tile p { font-size: .92rem; color: var(--ink-2); line-height: 1.5; }
+.tile .big { font: 800 2.1rem/1 var(--f-display); letter-spacing: -.03em; color: var(--sol-ink); font-variation-settings: "wdth" 80; margin-bottom: 4px; }
+.tile .kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: .88rem; margin-top: 4px; }
+.tile .kv dt { color: var(--ink-3); } .tile .kv dd { margin: 0; font-weight: 600; }
+.well { padding: 18px 20px; border-radius: 14px; background: var(--bench-2); box-shadow: inset 0 2px 5px rgb(var(--shadow) / .1), inset 0 0 0 1px var(--line); overflow-x: auto; }
+.formula { text-align: center; font: 600 clamp(1.05rem, 3vw, 1.5rem)/1.5 var(--f-display); letter-spacing: -.01em; }
+.formula small { display: block; font: 400 .82rem/1.5 var(--f-body); color: var(--ink-2); margin-top: 6px; letter-spacing: 0; }
+.example { display: grid; gap: 10px; padding: 18px 22px 22px; }
+.example ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+.example .res { font-weight: 650; color: var(--sol-ink); }
+.extra { border-style: dashed; }
+.tbl-wrap { overflow-x: auto; border-radius: var(--r-lip) var(--r-lip) 18px 18px; border: 1px solid var(--line); background: var(--plate); }
+.tbl { width: 100%; font-size: .94rem; font-variant-numeric: tabular-nums; }
+.tbl th.raw { text-transform: none; font-size: .78rem; letter-spacing: 0; }
+.tbl th { font: 500 .66rem/1.3 var(--f-mono); letter-spacing: .07em; text-transform: uppercase; color: var(--ink-3); text-align: left; padding: 12px 16px; background: var(--plate-2); white-space: nowrap; }
+.tbl td { padding: 11px 16px; border-top: 1px solid var(--line); }
+.tbl td:first-child { font-weight: 600; }
+.tbl .sym { font-family: var(--f-mono); font-size: .86em; color: var(--sol-ink); font-weight: 500; }
+.tbl tr.hl td { background: var(--sol-pale); }
+.nuc { display: inline-flex; align-items: center; font-family: var(--f-display); font-weight: 700; line-height: 1; white-space: nowrap; }
+.nuc-s { display: inline-flex; flex-direction: column; align-items: flex-end; font: 500 .52em/1.12 var(--f-mono); margin-right: .12em; color: var(--ink-2); }
+.nuc sup { font-size: .55em; align-self: flex-start; margin-left: .06em; font-family: var(--f-mono); font-weight: 500; }
+
+.timeline { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: relative; }
+.timeline::before { content: ""; position: absolute; left: 0; right: 0; top: 13px; height: 8px; border-radius: 99px; background: linear-gradient(90deg, var(--sol-pale), var(--sol) 40%, var(--sol-deep)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--glass) 70%, transparent); }
+.timeline li { position: relative; padding: 38px 14px 0 0; display: grid; gap: 3px; align-content: start; }
+.timeline li::before { content: ""; position: absolute; left: 0; top: 6px; width: 20px; height: 22px; border-radius: 50% 50% 50% 50% / 64% 64% 36% 36%; background: var(--plate); border: 2px solid var(--sol-deep); }
+.timeline b { font: 800 1.5rem/1 var(--f-display); letter-spacing: -.03em; font-variation-settings: "wdth" 80; }
+.timeline strong { font-size: .95rem; line-height: 1.3; }
+.timeline span { font-size: .84rem; color: var(--ink-2); line-height: 1.4; }
+
+/* ---------- widget ---------- */
+.widget { overflow: hidden; }
+.w-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 14px clamp(14px, 2.4vw, 22px); border-bottom: 1px solid var(--line); background: var(--plate-2); }
+.w-head h3 { font-size: 1.05rem; margin: 0; }
+.w-body { padding: clamp(14px, 2.4vw, 22px); display: grid; gap: 18px; }
+.w-grid { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: clamp(14px, 3vw, 30px); align-items: center; }
+.w-out { display: grid; gap: 14px; min-width: 0; }
+.w-note { font-size: .88rem; color: var(--ink-2); }
+.w-note b { color: var(--ink); }
+.readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; }
+.readout div { padding: 10px 12px 12px; border-radius: 8px 8px 16px 16px; background: var(--plate-2); border: 1px solid var(--line); }
+.readout dt { font: 500 .6rem/1.3 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.readout dd { margin: 3px 0 0; font: 700 1.35rem/1.1 var(--f-display); font-variant-numeric: tabular-nums; }
+.bigsym { font-size: clamp(2.6rem, 8vw, 3.8rem); }
+.state-line { font-weight: 600; }
+.state-line .chip { margin-right: 6px; vertical-align: middle; }
+.steppers { display: grid; gap: 10px; }
+.stepper { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; }
+.stepper label, .stepper .lbl { font-size: .9rem; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.dot--p { background: var(--sol-deep); } .dot--n { background: var(--etch); } .dot--e { background: var(--plate); border: 2.5px solid var(--sol); }
+.stepper-ctl { display: inline-grid; grid-template-columns: 38px 44px 38px; align-items: center; border: 1.5px solid var(--glass); border-radius: 99px; background: var(--plate); overflow: hidden; }
+.stepper-ctl button { height: 38px; background: none; border: 0; cursor: pointer; font: 600 1.2rem/1 var(--f-body); color: var(--ink); transition: background .2s, transform .25s var(--spring); }
+.stepper-ctl button:active { transform: scale(1.2, .85); background: var(--sol-pale); }
+.stepper-ctl output { text-align: center; font: 600 .9rem var(--f-mono); font-variant-numeric: tabular-nums; }
+
+.atom { width: 100%; max-width: 300px; height: auto; margin: 0 auto; display: block; overflow: visible; }
+.a-ring { fill: none; stroke: var(--glass-2); stroke-width: 1.2; stroke-dasharray: 2 5; }
+.a-e { fill: var(--plate); stroke: var(--sol); stroke-width: 3; filter: drop-shadow(0 0 5px color-mix(in srgb, var(--sol) var(--glow), transparent)); }
+.a-p { fill: var(--sol-deep); stroke: var(--plate); stroke-width: 1; }
+.a-n { fill: var(--etch); stroke: var(--plate); stroke-width: 1; }
+.a-orb { transform-origin: 150px 150px; animation: spin var(--t, 14s) linear infinite; }
+.a-orb:nth-of-type(even) { animation-direction: reverse; }
+.a-lbl { font: 500 9px var(--f-mono); fill: var(--ink-3); }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* orbital diagram */
+.orbs { display: grid; gap: 7px; }
+.orb-row { display: grid; grid-template-columns: 2.4rem minmax(0, 1fr); align-items: center; gap: 8px; }
+.orb-row > span { font: 500 .74rem var(--f-mono); color: var(--ink-2); }
+.orb-row.is-empty { opacity: .38; }
+.orb-boxes { display: flex; gap: 4px; padding-left: calc(var(--ind, 0) * clamp(20px, 6vw, 46px)); }
+.orb-box { width: clamp(24px, 6.4vw, 34px); height: clamp(30px, 7.6vw, 40px); border: 1.5px solid var(--glass); border-radius: 5px 5px 10px 10px; background: var(--plate); display: flex; align-items: center; justify-content: center; gap: 1px; font: 600 clamp(.82rem, 2.6vw, 1.05rem)/1 var(--f-body); color: var(--sol-ink); }
+.orb-box.has { background: var(--sol-pale); border-color: var(--sol-edge); }
+.orb-box i { font-style: normal; display: inline-block; animation: drop-in .45s var(--spring) both; }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-12px) scale(.6); } }
+.cfg { font: 600 clamp(.95rem, 2.8vw, 1.25rem)/1.7 var(--f-mono); letter-spacing: -.02em; word-spacing: .2em; }
+.cfg sup { font-size: .68em; color: var(--sol-ink); }
+.range { width: 100%; accent-color: var(--sol-btn); height: 28px; }
+.shellbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.shellbar > div { display: grid; gap: 6px; }
+.shellbar span { font: 500 .62rem/1.3 var(--f-mono); color: var(--ink-3); }
+.shellbar span b { font: 700 1.25rem/1 var(--f-display); color: var(--ink); margin-right: .3em; font-variant-numeric: tabular-nums; }
+.shell-v { position: relative; height: 58px; border: 1.5px solid var(--glass); border-radius: 6px 6px 15px 15px; overflow: hidden; background: var(--plate); box-shadow: inset 0 0 0 3px var(--plate), inset 0 0 0 4px var(--glass-2); }
+
+/* input fields */
+.fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.field { display: grid; gap: 6px; }
+.field label { font: 500 .66rem/1.3 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+.field label.raw { text-transform: none; letter-spacing: 0; font-size: .74rem; }
+.field .in { display: flex; align-items: center; border: 1.5px solid var(--glass); border-radius: 8px 8px 15px 15px; background: var(--plate); overflow: hidden; transition: border-color .2s, box-shadow .2s; }
+.field .in:focus-within { border-color: var(--sol-ink); box-shadow: 0 0 0 3px var(--sol-pale); }
+.field input { flex: 1; min-width: 0; border: 0; background: none; padding: 11px 12px; font: 600 1rem var(--f-mono); color: var(--ink); outline: none; font-variant-numeric: tabular-nums; }
+.field .unit { padding: 0 12px 0 4px; font: 500 .72rem var(--f-mono); color: var(--ink-3); white-space: nowrap; }
+.seg { display: inline-flex; margin-right: 5px; border-radius: 99px; background: var(--bench-2); padding: 2px; }
+.seg button { border: 0; background: none; cursor: pointer; padding: 5px 10px; border-radius: 99px; font: 600 .7rem var(--f-mono); color: var(--ink-2); }
+.seg button[aria-pressed="true"] { background: var(--plate); color: var(--ink); box-shadow: 0 1px 3px rgb(var(--shadow) / .2); }
+.iso-rows { display: grid; gap: 10px; }
+.iso-row { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) 34px; gap: 8px; align-items: end; }
+.iso-del { width: 34px; height: 44px; border: 0; background: none; cursor: pointer; color: var(--ink-3); font-size: 1.2rem; }
+.iso-bar { display: flex; height: 22px; border-radius: 99px; overflow: hidden; box-shadow: inset 0 0 0 1.5px var(--glass); background: var(--bench-2); }
+.iso-bar i { display: block; height: 100%; transition: width .7s var(--pour); background: linear-gradient(180deg, var(--sol), var(--sol-deep)); }
+.iso-bar i:nth-child(2) { filter: brightness(1.35) saturate(.7); } .iso-bar i:nth-child(3) { filter: brightness(.7); } .iso-bar i:nth-child(4) { filter: brightness(1.6) saturate(.5); }
+.result { display: grid; gap: 4px; padding: 16px 20px 20px; border-radius: var(--r-lip) var(--r-lip) var(--r-base) var(--r-base); background: var(--sol-pale); border: 1px solid var(--sol-edge); }
+.result > b { font: 800 clamp(1.7rem, 5vw, 2.4rem)/1.05 var(--f-display); letter-spacing: -.03em; color: var(--sol-ink); font-variant-numeric: tabular-nums; }
+.result .mono { color: var(--ink-2); line-height: 1.7; }
+.warn { color: var(--bad); font-weight: 600; font-size: .88rem; }
+
+/* sorting */
+.sorter { display: grid; gap: 8px; }
+.sort-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px 10px 16px; border: 1px solid var(--line); border-radius: 8px 8px 16px 16px; background: var(--plate); transition: background .3s, border-color .3s; }
+.sort-row p { font-size: .94rem; line-height: 1.4; }
+.sort-row p small { display: block; font: 500 .64rem var(--f-mono); color: var(--ink-3); margin-bottom: 2px; }
+.sort-row .picks { flex-wrap: nowrap; gap: 6px; }
+.sort-row .pick { min-height: 34px; padding: 0 .8em; }
+.sort-row.ok { background: color-mix(in oklab, var(--ok) 10%, var(--plate)); border-color: color-mix(in oklab, var(--ok) 45%, var(--plate)); }
+.sort-row.no { background: color-mix(in oklab, var(--bad) 9%, var(--plate)); border-color: color-mix(in oklab, var(--bad) 45%, var(--plate)); animation: shake .4s; }
+.sort-row.ok .pick[aria-pressed="true"] { --sol-btn: var(--ok-deep); --sol-btn-top: var(--ok); --on-sol: #fff; }
+.sort-row.no .pick[aria-pressed="true"] { --sol-btn: var(--bad-deep); --sol-btn-top: var(--bad); --on-sol: #fff; }
+@keyframes shake { 25% { transform: translateX(-5px); } 60% { transform: translateX(4px); } }
+.hidecell { border: 1.5px dashed var(--glass); background: var(--plate-2); border-radius: 99px; padding: 3px 14px; cursor: pointer; font: 600 .8rem var(--f-mono); color: var(--ink-3); }
+
+/* orbitals, isotopes, excited state */
+.shapes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.shape { display: grid; justify-items: center; gap: 4px; padding: 10px 6px 14px; }
+.shape svg { width: 100%; max-width: 120px; height: auto; }
+.shape b { font: 600 .86rem var(--f-mono); }
+.shape span { font-size: .78rem; color: var(--ink-2); text-align: center; line-height: 1.3; }
+.sh-axis { stroke: var(--glass); stroke-width: 1; stroke-dasharray: 2 3; }
+.sh-lobe { stroke: var(--sol-deep); stroke-width: 1.2; }
+.trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.trio figure { margin: 0; display: grid; justify-items: center; gap: 4px; padding: 10px 8px 16px; text-align: center; }
+.trio .atom { max-width: 150px; }
+.trio figcaption b { display: block; font: 700 1.1rem var(--f-display); }
+.trio figcaption span { font: 500 .66rem/1.5 var(--f-mono); color: var(--ink-2); display: block; }
+.excite svg { width: 100%; max-width: 420px; height: auto; display: block; margin: 0 auto; overflow: visible; }
+.ex-lvl { stroke: var(--glass); stroke-width: 2; stroke-linecap: round; }
+.ex-txt { font: 500 10px var(--f-mono); fill: var(--ink-3); }
+.ex-e { fill: var(--plate); stroke: var(--sol); stroke-width: 3.5; transition: transform .55s var(--spring); filter: drop-shadow(0 0 6px color-mix(in srgb, var(--sol) var(--glow), transparent)); }
+.ex-up .ex-e { transform: translateY(-92px); }
+.ex-in, .ex-out { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 200; stroke-dashoffset: 200; opacity: 0; }
+.ex-in { stroke: var(--ink-3); } .ex-out { stroke: var(--sol); filter: drop-shadow(0 0 6px var(--sol)); }
+.ex-absorb .ex-in { animation: photon .6s ease-out; }
+.ex-emit .ex-out { animation: photon .9s ease-out; }
+@keyframes photon { 0% { opacity: 1; stroke-dashoffset: 200; } 70% { opacity: 1; } 100% { opacity: 0; stroke-dashoffset: 0; } }
+
+/* ---------- quiz ---------- */
+.quiz { padding: clamp(18px, 3.2vw, 34px); display: grid; gap: 20px; }
+.q-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; }
+.q-text { font: 700 clamp(1.3rem, 3.6vw, 1.85rem)/1.2 var(--f-display); letter-spacing: -.02em; font-variation-settings: "wdth" 92; text-wrap: balance; }
+.opts { display: grid; gap: 10px; }
+.opt {
+  --fill: var(--sol-btn); --fill-top: var(--sol-btn-top);
+  position: relative; isolation: isolate; overflow: hidden; text-align: left; cursor: pointer;
+  display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 14px; align-items: center;
+  padding: 13px 18px 13px 13px; min-height: 60px;
+  background: var(--plate); border: 1.5px solid var(--glass);
+  border-radius: var(--r-sm-lip) var(--r-sm-lip) var(--r-sm-base) var(--r-sm-base);
+  box-shadow: inset 0 0 0 3px var(--plate), inset 0 0 0 4px var(--glass-2);
+  font-weight: 500; line-height: 1.35;
+  transition: transform .3s var(--spring), color .25s .1s, border-color .25s, opacity .3s;
+  -webkit-tap-highlight-color: transparent;
+}
+.opt::before {
+  content: ""; position: absolute; z-index: -1; inset: -10px 0 0; background: linear-gradient(180deg, var(--fill-top), var(--fill));
+  -webkit-mask: var(--wave) 0 0 / 48px 10px repeat-x, linear-gradient(#000 0 0) 0 9px / 100% calc(100% - 9px) no-repeat;
+          mask: var(--wave) 0 0 / 48px 10px repeat-x, linear-gradient(#000 0 0) 0 9px / 100% calc(100% - 9px) no-repeat;
+  transform: translateY(104%); transition: transform .7s var(--pour); animation: drift 2s linear infinite;
+}
+.opt-k { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--glass); background: var(--plate-2); font: 600 .78rem var(--f-mono); color: var(--ink-2); transition: all .25s .1s; }
+.opt:active { transform: scale(1.02, .95); }
+@media (hover: hover) { .opt:not([disabled]):hover { border-color: var(--sol-ink); } .opt:not([disabled]):hover .opt-k { border-color: var(--sol-ink); color: var(--sol-ink); } }
+.opt[disabled] { cursor: default; }
+.opt.is-right { --fill: var(--ok-deep); --fill-top: var(--ok); color: #fff; border-color: var(--ok-deep); }
+.opt.is-wrong { --fill: var(--bad-deep); --fill-top: var(--bad); color: #fff; border-color: var(--bad-deep); animation: shake .4s; }
+.opt.is-right::before, .opt.is-wrong::before { transform: translateY(0); }
+.opt.is-right .opt-k, .opt.is-wrong .opt-k { background: rgb(255 255 255 / .2); border-color: rgb(255 255 255 / .6); color: #fff; }
+.opt.is-dim { opacity: .5; }
+.fx { position: absolute; z-index: 0; border-radius: 50%; pointer-events: none; }
+.fx-bub { bottom: -8px; background: rgb(255 255 255 / .55); border: 1px solid rgb(255 255 255 / .8); animation: fizz var(--d, 1s) ease-in var(--dl, 0s) both; }
+@keyframes fizz { from { transform: translateY(0) scale(.5); opacity: 0; } 20% { opacity: 1; } to { transform: translateY(-78px) translateX(var(--x, 0)) scale(1.1); opacity: 0; } }
+.fx-sed { top: 6px; background: rgb(0 0 0 / .32); border-radius: 2px; animation: settle var(--d, .9s) cubic-bezier(.5, 0, .9, .6) var(--dl, 0s) both; }
+@keyframes settle { from { transform: translateY(-14px) rotate(0); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(var(--y, 40px)) rotate(140deg); opacity: 1; } }
+.q-fb { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 20px; align-items: center; padding: 16px 20px 20px; border-radius: var(--r-lip) var(--r-lip) var(--r-base) var(--r-base); animation: rise .4s var(--pour) both; }
+.q-fb.ok { background: color-mix(in oklab, var(--ok) 10%, var(--plate)); border: 1px solid color-mix(in oklab, var(--ok) 40%, var(--plate)); }
+.q-fb.no { background: color-mix(in oklab, var(--bad) 8%, var(--plate)); border: 1px solid color-mix(in oklab, var(--bad) 40%, var(--plate)); }
+.q-fb strong { display: block; font: 700 1.05rem var(--f-display); margin-bottom: 2px; }
+.q-fb.ok strong { color: var(--ok); } .q-fb.no strong { color: var(--bad); }
+.q-fb p { font-size: .94rem; color: var(--ink-2); line-height: 1.5; }
+.q-start { display: grid; gap: 16px; justify-items: start; }
+.q-start h2, .q-done h2 { font-size: clamp(1.5rem, 3.6vw, 2rem); }
+.q-start p { color: var(--ink-2); max-width: 56ch; }
+.q-setup { display: grid; gap: 10px; }
+.q-done { display: grid; grid-template-columns: minmax(120px, 190px) minmax(0, 1fr); gap: clamp(18px, 4vw, 44px); align-items: center; }
+.q-done .vessel { width: 100%; height: auto; }
+.q-score { font: 800 clamp(3rem, 9vw, 4.6rem)/.9 var(--f-display); letter-spacing: -.05em; color: var(--sol-ink); font-variation-settings: "wdth" 78; font-variant-numeric: tabular-nums; }
+.q-score small { font-size: .42em; color: var(--ink-3); letter-spacing: -.02em; }
+.q-done p { color: var(--ink-2); margin: 10px 0 18px; }
+.q-review { grid-column: 1 / -1; display: grid; gap: 8px; }
+.q-review details { border: 1px solid var(--line); border-radius: 8px 8px 16px 16px; padding: 12px 16px; background: var(--plate-2); }
+.q-review summary { cursor: pointer; font-weight: 600; font-size: .94rem; }
+.q-review details p { margin: 8px 0 0; font-size: .92rem; }
+
+/* ---------- cards ---------- */
+.fc-bar { display: grid; gap: 12px; margin-bottom: 18px; }
+.fc { padding: clamp(18px, 3.2vw, 32px); display: grid; gap: 18px; max-width: 760px; margin: 0 auto; }
+.fc.swap { animation: fc-in .5s var(--spring) both; }
+@keyframes fc-in { from { opacity: 0; transform: translateX(34px) rotate(1.5deg) scale(.97); } }
+.fc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.fc-q { font: 700 clamp(1.35rem, 4vw, 2rem)/1.18 var(--f-display); letter-spacing: -.02em; font-variation-settings: "wdth" 92; text-wrap: balance; min-height: 2.4em; }
+.fc-vessel {
+  position: relative; display: grid; align-items: center; width: 100%; min-height: 190px; padding: 0; text-align: left; cursor: pointer; overflow: hidden;
+  background: var(--plate-2); border: 1.5px solid var(--glass);
+  border-radius: var(--r-lip) var(--r-lip) var(--r-base) var(--r-base);
+  box-shadow: inset 0 0 0 4px var(--plate), inset 0 0 0 5px var(--glass-2);
+  -webkit-tap-highlight-color: transparent;
+}
+.fc-a { display: block; padding: 26px clamp(18px, 3vw, 30px) 30px; font-size: 1.1rem; line-height: 1.55; opacity: 0; transform: translateY(8px); transition: opacity .5s .25s, transform .6s .25s var(--pour); }
+.fc-a b { color: var(--sol-ink); }
+.fc-cover { position: absolute; inset: 22px 5px 5px; display: grid; place-items: center; border-radius: 0 0 22px 22px; color: var(--on-sol); font: 600 .95rem var(--f-body);
+  background: linear-gradient(180deg, var(--sol-btn-top), var(--sol-btn));
+  -webkit-mask: var(--wave) 0 0 / 48px 10px repeat-x, linear-gradient(#000 0 0) 0 9px / 100% calc(100% - 9px) no-repeat;
+          mask: var(--wave) 0 0 / 48px 10px repeat-x, linear-gradient(#000 0 0) 0 9px / 100% calc(100% - 9px) no-repeat;
+  animation: drift 2.6s linear infinite; transition: transform .85s cubic-bezier(.6, 0, .4, 1);
+}
+.fc-cover span { display: inline-flex; align-items: center; gap: 8px; }
+.fc-cover svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fc-vessel[aria-expanded="true"] { cursor: default; }
+.fc-vessel[aria-expanded="true"] .fc-cover { transform: translateY(108%); }
+.fc-vessel[aria-expanded="true"] .fc-a { opacity: 1; transform: none; }
+.fc-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.fc-actions .btn { width: 100%; }
+.fc-hint { text-align: center; font: 500 .66rem var(--f-mono); color: var(--ink-3); margin-top: 14px; }
+.empty { padding: 34px 26px 40px; text-align: center; display: grid; gap: 12px; justify-items: center; max-width: 760px; margin: 0 auto; }
+.empty h2 { font-size: 1.6rem; } .empty p { color: var(--ink-2); max-width: 44ch; }
+
+/* ---------- page: heading ---------- */
+.page-head { padding-block: clamp(18px, 4vw, 40px) 24px; display: grid; gap: 12px; }
+.page-head h1 { font-size: clamp(2.2rem, 6vw, 3.8rem); font-weight: 800; letter-spacing: -.04em; line-height: .96; font-variation-settings: "wdth" 84; }
+.page-head p { color: var(--ink-2); max-width: 58ch; font-size: 1.05rem; }
+.tabs { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 12px; margin-bottom: 8px; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs .pick { flex: none; }
+
+/* ---------- design language ---------- */
+.lang { display: grid; gap: 46px; }
+.lang-sec { display: grid; gap: 16px; }
+.lang-sec > h2 { font-size: clamp(1.5rem, 3.4vw, 2rem); }
+.lang-sec > p { color: var(--ink-2); max-width: 66ch; }
+.vials { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+.vial { display: grid; justify-items: center; gap: 4px; padding: 12px 4px 14px; text-align: center; }
+.vial .vessel { width: 70%; max-width: 52px; height: auto; }
+.vial b { font: 600 .64rem/1.3 var(--f-mono); color: var(--sol-ink); overflow-wrap: anywhere; }
+.vial span { font-size: .72rem; color: var(--ink-2); line-height: 1.25; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.swatch { height: 86px; border-radius: 8px 8px 20px 20px; border: 1px solid var(--line); padding: 10px 12px; display: flex; flex-direction: column; justify-content: flex-end; font: 500 .64rem/1.4 var(--f-mono); }
+.specimen { padding: 24px clamp(16px, 3vw, 30px) 30px; display: grid; gap: 18px; }
+.specimen .d { font: 800 clamp(2.4rem, 8vw, 5rem)/.92 var(--f-display); letter-spacing: -.045em; font-variation-settings: "wdth" 80; }
+.specimen .b { font-size: 1.1rem; max-width: 56ch; color: var(--ink-2); }
+.specimen .m { font: 500 .8rem/1.8 var(--f-mono); color: var(--ink-2); }
+.demo { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 22px clamp(16px, 3vw, 30px) 26px; }
+.principles { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+
+/* ---------- footer, dock, flood, toast ---------- */
+.foot { margin-top: 70px; padding-top: 22px; border-top: 1px dashed var(--line); font-size: .84rem; color: var(--ink-3); display: grid; gap: 8px; }
+.foot b { color: var(--ink-2); font-weight: 600; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+.foot-links a { color: var(--ink-2); }
+.confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 10px 10px 18px 18px; background: var(--plate); border: 1px solid var(--line); color: var(--ink); }
+
+.dock {
+  position: fixed; z-index: 50; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  display: flex; padding: 6px; border-radius: 999px;
+  background: var(--plate); border: 1.5px solid var(--glass);
+  box-shadow: inset 0 0 0 3px var(--plate), inset 0 0 0 4px var(--glass-2), 0 20px 40px -16px rgb(var(--shadow) / .55), 0 2px 6px rgb(var(--shadow) / .1);
+}
+.dock a { position: relative; z-index: 1; display: grid; justify-items: center; gap: 3px; width: clamp(66px, 19vw, 86px); padding: 8px 4px 7px; border-radius: 999px; font: 600 .68rem/1 var(--f-body); color: var(--ink-2); text-decoration: none; transition: color .3s; -webkit-tap-highlight-color: transparent; }
+.dock svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: transform .45s var(--spring); }
+.dock a[aria-current="page"] { color: var(--on-sol); }
+.dock a[aria-current="page"] svg { transform: translateY(-1px) scale(1.08); }
+.dock a:active svg { transform: scale(.86); }
+.dock-drop { position: absolute; z-index: 0; top: 6px; bottom: 6px; left: 6px; width: clamp(66px, 19vw, 86px); border-radius: 999px;
+  background: linear-gradient(180deg, var(--sol-btn-top), var(--sol-btn));
+  box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .34), inset 0 -8px 12px -8px rgb(0 0 0 / .3), 0 0 20px -2px color-mix(in srgb, var(--sol) var(--glow), transparent);
+  transform: translateX(calc(var(--i, 0) * 100%)); transition: transform .6s var(--spring), background .5s;
+}
+.dock-drop.go { animation: squish .6s ease-out; }
+@keyframes squish { 30% { border-radius: 40% / 50%; scale: 1.22 .78; } 70% { scale: .94 1.06; } }
+
+.flood {
+  position: fixed; z-index: 90; inset: -26px 0 0; pointer-events: none; visibility: hidden;
+  background: linear-gradient(180deg, var(--sol), var(--sol-deep) 70%);
+  -webkit-mask: var(--wave-xl) 0 0 / 160px 26px repeat-x, linear-gradient(#000 0 0) 0 25px / 100% calc(100% - 25px) no-repeat;
+          mask: var(--wave-xl) 0 0 / 160px 26px repeat-x, linear-gradient(#000 0 0) 0 25px / 100% calc(100% - 25px) no-repeat;
+  transform: translateY(104%);
+}
+.flood.up { visibility: visible; transform: translateY(0); transition: transform .46s cubic-bezier(.5, 0, .2, 1); animation: drift-xl .9s linear infinite; }
+.flood.down { visibility: visible; transform: translateY(104%); transition: transform .56s cubic-bezier(.7, 0, .3, 1); animation: drift-xl .9s linear infinite; }
+@keyframes drift-xl { to { -webkit-mask-position: 160px 0, 0 25px; mask-position: 160px 0, 0 25px; } }
+
+.toast { position: fixed; z-index: 80; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; padding: 10px 18px; border-radius: 99px; background: var(--ink); color: var(--bench); font: 600 .86rem var(--f-body); transition: opacity .3s, transform .45s var(--spring); white-space: nowrap; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- narrow screens ---------- */
+@media (max-width: 900px) {
+  .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'top' 'rack' 'stats'; }
+  .rack-wrap { margin-top: 34px; }
+  .hero-stats { margin-top: 22px; }
+  .ch-body { grid-template-columns: minmax(0, 1fr); }
+  .toc { display: none; }
+  .w-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .tube-name { display: none; }
+  .stat b { font-size: 1.35rem; } .stat > span { font-size: .74rem; line-height: 1.3; display: block; }
+  .ch-row { grid-template-columns: 2.5rem minmax(0, 1fr) 1.2rem; }
+  .ch-prog { grid-column: 2 / 3; grid-row: 2; }
+  .ch-go { grid-column: 3; grid-row: 1 / 3; }
+  .ch-no { font-size: 1.6rem; align-self: start; padding-top: 2px; }
+  .next { grid-template-columns: auto minmax(0, 1fr); }
+  .next .btn { grid-column: 1 / -1; }
+  .duo { grid-template-columns: minmax(0, 1fr); }
+  .ch-head { grid-template-columns: minmax(0, 1fr); }
+  .ch-beaker { grid-template-columns: 96px minmax(0, 1fr); width: auto; justify-items: start; align-items: center; column-gap: 16px; }
+  .ch-beaker .vessel { grid-row: 1 / 3; }
+  .ch-beaker b { align-self: end; } .ch-beaker span { text-align: left; align-self: start; }
+  .timeline { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .timeline::before { left: 6px; right: auto; top: 0; bottom: 0; width: 8px; height: auto; background: linear-gradient(180deg, var(--sol-pale), var(--sol) 40%, var(--sol-deep)); }
+  .timeline li { padding: 0 0 0 36px; }
+  .timeline li::before { top: 2px; }
+  .shapes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .q-done { grid-template-columns: minmax(0, 1fr); }
+  .q-done .vessel { max-width: 150px; margin: 0 auto; }
+  .q-fb { grid-template-columns: minmax(0, 1fr); }
+  .q-fb .btn { width: 100%; }
+  .iso-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 34px; }
+  .iso-row .field:first-child { grid-column: 1 / -1; }
+  .vials { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .sort-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (hover: none) { .fc-hint { display: none; } }
+
+
+/* ---------- progress page ---------- */
+.top-r { display: flex; align-items: center; gap: 14px; }
+.top-prof { display: inline-flex; border-radius: 50%; -webkit-tap-highlight-color: transparent; transition: transform .35s var(--spring); }
+.top-prof:active { transform: scale(.9); }
+.ava { display: inline-grid; place-items: center; flex: none; overflow: hidden; border-radius: 50%; font: 700 .8rem/1 var(--f-display); color: var(--on-sol); background: linear-gradient(180deg, var(--sol-btn-top), var(--sol-btn)); box-shadow: 0 0 0 2px var(--plate), 0 0 0 3.5px var(--glass); }
+.ava img { width: 100%; height: 100%; object-fit: cover; }
+.ava--sm { width: 34px; height: 34px; }
+.ava--lg { width: 76px; height: 76px; font-size: 1.6rem; box-shadow: 0 0 0 4px var(--plate), 0 0 0 5.5px var(--glass), 0 0 26px -6px color-mix(in srgb, var(--sol) var(--glow), transparent); }
+.ava--out { background: var(--plate); color: var(--ink-2); }
+.ava--out svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+.prof { padding: clamp(20px, 3.4vw, 34px); display: grid; gap: 24px; }
+.prof--out { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 48px); align-items: start; }
+.prof-pitch { display: grid; gap: 14px; }
+.prof-pitch > p:first-child { font-size: 1.12rem; }
+.prof-id { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.prof-id h2 { font-size: clamp(1.5rem, 3.6vw, 2rem); }
+.prof-id .mono { color: var(--ink-2); }
+.prof-sync { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .9rem; color: var(--ink-2); }
+.prof-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding-block: 18px; border-block: 1px dashed var(--line); margin-top: 10px; }
+.prof-chs { display: grid; gap: 4px; margin-top: 10px; }
+.prof-ch { display: grid; grid-template-columns: 2rem minmax(0, 1fr) minmax(80px, 2fr) 3.2rem; align-items: center; gap: 12px; padding: 8px 4px; color: inherit; text-decoration: none; border-radius: 10px; }
+.prof-ch .mono:last-child { text-align: right; color: var(--sol-ink); }
+.prof-ch-t { font-weight: 600; font-size: .92rem; }
+@media (hover: hover) { .prof-ch:hover { background: var(--sol-pale); } }
+.prof-cta { display: flex; flex-wrap: wrap; gap: 12px; }
+.xid-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 50px; padding: 0 22px; border-radius: 12px; border: 1px solid #0a0a0a; background: #0a0a0a; color: #f5f5f3; font: 600 15px/1 var(--f-body); cursor: pointer; transition: transform .3s var(--spring), box-shadow .3s; box-shadow: 0 10px 24px -12px rgb(0 0 0 / .6); }
+.xid-btn img { width: 17px; height: 20px; object-fit: contain; }
+.xid-btn:active { transform: scale(1.03, .95); }
+:root[data-theme="dark"] .xid-btn { border-color: rgb(245 245 243 / .22); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .xid-btn { border-color: rgb(245 245 243 / .22); } }
+.empty img { margin-bottom: 4px; }
+@media (max-width: 640px) {
+  .prof--out { grid-template-columns: minmax(0, 1fr); }
+  .prof-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prof-ch { grid-template-columns: 1.6rem minmax(0, 1fr) minmax(60px, 1.3fr) 2.8rem; gap: 8px; }
+  .top-meter span:last-child { display: none; }
+}
+
+/* ---------- gate (unused in this version) ---------- */
+body.gated .dock, body.gated .foot, body.gated .top-r { display: none; }
+.gate { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(24px, 5vw, 64px); align-items: center; padding-block: clamp(24px, 6vw, 72px) 24px; }
+.gate h1 { font-size: clamp(2.5rem, 6.4vw, 4.5rem); font-weight: 800; letter-spacing: -.035em; line-height: .96; font-variation-settings: "wdth" 84; margin: 14px 0 18px; }
+.gate h1 em { font-style: normal; color: var(--sol-ink); }
+.gate-cta { display: grid; gap: 12px; justify-items: start; margin-top: 26px; }
+.gate-cta .xid-btn { min-height: 54px; padding: 0 26px; font-size: 16px; }
+.gate-list { list-style: none; margin: 26px 0 0; padding: 18px 0 0; border-top: 1px dashed var(--line); display: grid; gap: 8px; color: var(--ink-2); font-size: .95rem; }
+.gate-list li { position: relative; padding-left: 1.5em; }
+.gate-list li::before { content: ""; position: absolute; left: .15em; top: .48em; width: .55em; height: .66em; border-radius: 50% 50% 50% 50% / 64% 64% 36% 36%; background: linear-gradient(180deg, var(--sol), var(--sol-deep)); }
+.gate-art { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(4px, 1.2vw, 12px); align-items: end; }
+.gate-art .vessel { width: 100%; max-width: 58px; height: auto; margin: 0 auto; }
+.gate-art .vessel:nth-child(odd) { transform: translateY(-14px); }
+.prof-hist { display: grid; gap: 12px; }
+.prof-hist-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; align-items: baseline; }
+.prof-hist-head .mono { color: var(--ink-2); }
+.prof-runs { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.prof-runs li { display: grid; grid-template-columns: 7.6rem minmax(0, 1fr) minmax(60px, 1.2fr) 3rem; gap: 12px; align-items: center; padding: 7px 4px; border-top: 1px solid var(--line); font-size: .9rem; }
+.prof-runs b { text-align: right; font-variant-numeric: tabular-nums; }
+.prof-run-ch { color: var(--ink-2); font: 500 .72rem var(--f-mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 900px) { .gate { grid-template-columns: minmax(0, 1fr); } .gate-art { max-width: 460px; } }
+@media (max-width: 640px) { .prof-runs li { grid-template-columns: 6.6rem minmax(0, 1fr) 2.6rem; } .prof-runs .capillary { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .a-orb { animation: none; }
+}
+</style>
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false"><defs id="svgDefs"></defs></svg>
+
+<div class="app" id="app">
+  <header class="top">
+    <a class="brand" href="#home" aria-label="Meniskus, home">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path class="bm-liq" d="M9.5 15.5Q16 20.5 22.500 15.5V22a6.5 6.5 0 0 1-13 0z"/>
+        <path class="bm-glass" d="M9 4.500V22a7 7 0 0 0 14 0V4.500"/>
+        <path class="bm-glass" d="M6.500 4.500h19"/>
+      </svg>
+      <span class="brand-name">Meniskus</span>
+      <span class="brand-sub">chemistry</span>
+    </a>
+    <div class="top-r">
+      <a class="top-meter" id="topMeter" href="#progress" aria-label="Overall progress"></a>
+    </div>
+  </header>
+
+  <main id="view" class="view" tabindex="-1"></main>
+
+  <footer class="foot">
+    <p>Introductory chemistry, chapters 01 to 07. Open source, made by <a href="https://xtrslab.com">XTRSLAB</a>.</p>
+    <p class="foot-links">
+      <a href="#progress">Progress</a>
+      <a href="#design">About the Meniskus design</a>
+      <button type="button" class="linkbtn" id="resetBtn">Reset progress</button>
+      <span class="mono">Progress is saved in this browser.</span>
+    </p>
+    <div class="confirm" id="resetConfirm" hidden>
+      <span>Delete all progress (reading, quiz, cards)?</span>
+      <button type="button" class="btn btn--sm" id="resetNo">No</button>
+      <button type="button" class="btn btn--sm btn--danger" id="resetYes">Delete</button>
+    </div>
+  </footer>
+</div>
+
+<nav class="dock" id="dock" aria-label="Main navigation">
+  <span class="dock-drop" id="dockDrop" aria-hidden="true"></span>
+  <a href="#home" data-nav="home">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.500 4.500h17M6.500 4.500v11.500a2.500 2.500 0 0 0 5 0V4.500M12.500 4.500v11.500a2.500 2.500 0 0 0 5 0V4.500M6.500 12h5M12.500 9.500h5"/></svg>
+    <span>Learn</span>
+  </a>
+  <a href="#cards" data-nav="cards">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7.500V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-1.500"/><rect x="4" y="7.500" width="12.500" height="12.500" rx="2.200"/><path d="M7.500 12.500h5.500M7.500 15.500h3.500"/></svg>
+    <span>Cards</span>
+  </a>
+  <a href="#quiz" data-nav="quiz">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.600 4.300 6.200 7.300 6.200 10.600a6.200 6.200 0 0 1-12.400 0C5.800 10.300 8.400 7.300 12 3z"/><path d="M9.300 13.700l2 2 3.600-4.200"/></svg>
+    <span>Quiz</span>
+  </a>
+  <a href="#lab" data-nav="lab">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3.500h6M10 3.500v5.800L4.800 18a2 2 0 0 0 1.700 3h11a2 2 0 0 0 1.700-3L14 9.300V3.500M7.400 15.500h9.200"/></svg>
+    <span>Lab</span>
+  </a>
+</nav>
+
+<div class="flood" id="flood" aria-hidden="true"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* Content: introductory chemistry, chapters 01–07. */
+const nuc = (a, z, sym, ch = '') =>
+  `<span class="nuc"><span class="nuc-s"><span>${a}</span><span>${z}</span></span>${sym}${ch ? `<sup>${ch}</sup>` : ''}</span>`;
+
+const CHAPTERS = [
+  {
+    id: 1, sol: 'cu', solName: 'CuSO₄(aq)', solFull: 'copper(II) sulfate, blue solution',
+    short: 'Intro', title: 'Introduction to chemistry',
+    sum: 'What chemistry studies, where it comes from and which physical quantities are fundamental.',
+    sections: [
+      { id: 'what', t: 'What chemistry is', html: `
+        <div class="def"><span class="eyebrow">Definition</span><p>Chemistry is the natural science that studies the <b>composition, structure and properties of matter</b> and <b>how matter changes</b>.</p></div>
+        <p><span class="term">Matter</span> is anything that has mass and takes up space (volume).</p>` },
+      { id: 'history', t: 'From alchemy to science', html: `
+        <p>Modern chemistry grew out of <span class="term">alchemy</span> (Arabic <i>al-kimia</i>: the art of transformation). It began with three milestones:</p>
+        <ol class="timeline">
+          <li><b>before</b><strong>Alchemy</strong><span>al-kimia, the art of transformation</span></li>
+          <li><b>1789</b><strong>Law of conservation of mass</strong><span>Lavoisier</span></li>
+          <li><b>1799</b><strong>Law of definite proportions</strong><span>Proust</span></li>
+          <li><b>1803–1808</b><strong>Atomic theory</strong><span>Dalton</span></li>
+        </ol>` },
+      { id: 'mass', t: 'Mass and volume', html: `
+        <div class="tiles">
+          <div class="tile plate"><span class="eyebrow">Base quantity</span><h4>Mass</h4><p>Measured with a balance.</p>
+            <dl class="kv"><dt>symbol</dt><dd>m</dd><dt>base unit</dt><dd>kg</dd></dl></div>
+          <div class="tile plate"><span class="eyebrow">Derived quantity</span><h4>Volume</h4><p>Derived from length.</p>
+            <dl class="kv"><dt>symbol</dt><dd>V</dd><dt>units</dt><dd>m³, L, mL</dd></dl></div>
+        </div>` },
+      { id: 'quantities', t: 'Base physical quantities', html: `
+        <p>Each of the seven base quantities has its own symbol and its own base unit.</p>
+        <div data-w="si"></div>` },
+      { id: 'constant', t: 'Constants and variables', html: `
+        <div class="tiles">
+          <div class="tile plate"><h4>Constant</h4><p>A quantity with a <b>fixed value</b>, for example the mass of an electron or the speed of light.</p></div>
+          <div class="tile plate"><h4>Variable</h4><p>A quantity whose <b>value can change</b>: temperature, pressure, volume.</p></div>
+        </div>
+        <div data-w="sort-const"></div>` },
+    ],
+  },
+  {
+    id: 2, sol: 'cr', solName: 'K₂Cr₂O₇(aq)', solFull: 'potassium dichromate, orange solution',
+    short: 'Hazards', title: 'Hazardous substances',
+    sum: 'The GHS system, the three groups of hazardous substances, and H and P statements.',
+    sections: [
+      { id: 'ghs', t: 'The GHS system', html: `
+        <div class="def"><span class="eyebrow">Definition</span><p><b>GHS</b> is the internationally agreed system for labelling chemicals (<i>Globally Harmonized System</i>).</p></div>` },
+      { id: 'groups', t: 'Three groups of hazardous substances', html: `
+        <div class="tiles">
+          <div class="tile plate"><span class="big">1</span><h4>Physical hazards</h4></div>
+          <div class="tile plate"><span class="big">2</span><h4>Health hazards</h4></div>
+          <div class="tile plate"><span class="big">3</span><h4>Environmental hazards</h4></div>
+        </div>` },
+      { id: 'hp', t: 'H and P statements', html: `
+        <p>Besides pictograms, hazardous substances are also labelled with statements. They used to be called R/S phrases; today they are <span class="term">H/P statements</span>.</p>
+        <div class="tiles">
+          <div class="tile plate"><span class="big">H</span><h4>Hazard statements</h4><p>They describe the <b>hazard of the substance</b>.</p><dl class="kv"><dt>formerly</dt><dd>R phrases (risk)</dd></dl></div>
+          <div class="tile plate"><span class="big">P</span><h4>Precautionary statements</h4><p>They describe <b>how to handle the substance</b> (precautions).</p><dl class="kv"><dt>formerly</dt><dd>S phrases (safety)</dd></dl></div>
+        </div>
+        <div data-w="sort-hp"></div>` },
+    ],
+  },
+  {
+    id: 3, sol: 'mn', solName: 'KMnO₄(aq)', solFull: 'potassium permanganate, violet solution',
+    short: 'Toxicology', title: 'Toxicology',
+    sum: 'Poisoning, routes of exposure and the median lethal dose LD₅₀.',
+    sections: [
+      { id: 'science', t: 'The science of poisons', html: `
+        <div class="def"><span class="eyebrow">Definition</span><p><b>Toxicology</b> is the study of toxic substances and how they act.</p></div>
+        <p>Poisoning can be <span class="term">acute</span> or <span class="term">chronic</span>.</p>` },
+      { id: 'routes', t: 'Routes of exposure', html: `
+        <div class="tiles">
+          <div class="tile plate"><h4>Oral</h4><p>By swallowing.</p></div>
+          <div class="tile plate"><h4>Inhalation</h4><p>Through the respiratory system.</p></div>
+          <div class="tile plate"><h4>Dermal</h4><p>Through the skin.</p></div>
+          <div class="tile plate"><h4>Intravenous</h4><p>Into a vein.</p></div>
+        </div>` },
+      { id: 'ld50', t: 'Median lethal dose LD₅₀', html: `
+        <div class="def"><span class="eyebrow">Definition</span><p><b>LD<sub>50</sub></b> is the amount of a substance that kills <b>half</b> of a tested population.</p></div>
+        <ul class="pts">
+          <li>Unit: <b>mg of substance per kg of body mass</b>.</li>
+          <li>Together with the value we state the <b>test animal</b> and the <b>route of administration</b>.</li>
+        </ul>` },
+      { id: 'calc', t: 'Worked example', html: `
+        <div class="example plate"><span class="eyebrow">Example</span>
+          <p>LD<sub>50</sub>(KCN) = 8.5 mg/kg and a mouse has a mass of 20 g. What dose kills half of a population of mice?</p>
+          <ol><li>Convert the mass to kilograms: m(mouse) = 20 g = 0.020 kg.</li>
+              <li>Multiply: x = 8.5 mg/kg · 0.020 kg.</li></ol>
+          <p class="res">x = 0.17 mg KCN per mouse</p></div>
+        <div data-w="ld50"></div>` },
+    ],
+  },
+  {
+    id: 4, sol: 'ni', solName: 'NiSO₄(aq)', solFull: 'nickel(II) sulfate, green solution',
+    short: 'Atom', title: 'Atomic structure',
+    sum: 'Nucleus and electron cloud, subatomic particles, atomic and mass number, and nuclide notation.',
+    sections: [
+      { id: 'atom', t: 'The atom', html: `
+        <div class="def"><span class="eyebrow">Definition</span><p>An <b>atom</b> is the smallest particle that still has the chemical properties of an element.</p></div>
+        <p>An atom is made of:</p>
+        <ul class="pts"><li>a <b>nucleus</b> with a positive electric charge,</li><li>an <b>electron cloud</b> of electrons with a negative electric charge.</li></ul>` },
+      { id: 'particles', t: 'Subatomic particles', html: `
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Particle</th><th>Symbol</th><th>Charge</th><th>Location</th></tr></thead>
+          <tbody>
+            <tr><td>proton</td><td class="sym">p⁺</td><td>+1</td><td>nucleus</td></tr>
+            <tr><td>neutron</td><td class="sym">n⁰</td><td>0</td><td>nucleus</td></tr>
+            <tr><td>electron</td><td class="sym">e⁻</td><td>−1</td><td>space around the nucleus</td></tr>
+          </tbody></table></div>
+        <p>Protons and neutrons sit together in the nucleus, so together they are called <span class="term">nucleons</span>.</p>
+        <p>In a neutral atom the <b>number of protons equals the number of electrons</b>, so the atom has no overall electric charge.</p>` },
+      { id: 'size', t: 'Size and mass', html: `
+        <div class="tiles">
+          <div class="tile plate"><span class="big">20,000–100,000×</span><p>How many times smaller the nucleus is than the whole atom.</p></div>
+          <div class="tile plate"><span class="big">≈ 1/1836</span><p>The mass of an electron compared with a proton. It is negligible.</p></div>
+          <div class="tile plate"><span class="big">p⁺ ≈ n⁰</span><p>Protons and neutrons have about the same mass. Almost all of an atom's mass is in the nucleus.</p></div>
+        </div>` },
+      { id: 'numbers', t: 'Atomic number and mass number', html: `
+        <div class="tiles">
+          <div class="tile plate"><span class="big">Z</span><h4>Atomic number</h4><p>Number of protons = number of electrons in a neutral atom. It is a whole number and uniquely identifies the element. The periodic table orders elements by increasing Z.</p></div>
+          <div class="tile plate"><span class="big">A</span><h4>Mass number</h4><p>Number of protons + number of neutrons, the total number of nucleons.</p></div>
+        </div>
+        <div class="well formula">A = Z + N &nbsp;&nbsp;⟶&nbsp;&nbsp; N = A − Z<small>N is the number of neutrons</small></div>` },
+      { id: 'ar', t: 'Relative atomic mass', html: `
+        <div class="def"><span class="eyebrow">Definition</span><p><b>A<sub>r</sub></b> tells how many times the mass of an atom is greater than <b>1/12 of the mass of a carbon-12 (<sup>12</sup>C) atom</b>.</p></div>` },
+      { id: 'notation', t: 'Nuclide notation', html: `
+        <p>The mass number is written at the top left and the atomic number at the bottom left of the element symbol.</p>
+        <div class="well formula"><span class="nuc" style="font-size:1.9em"><span class="nuc-s"><span>A</span><span>Z</span></span>X</span></div>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Notation</th><th>Z</th><th>A</th><th class="raw">p⁺</th><th class="raw">e⁻</th><th class="raw">n⁰</th></tr></thead>
+          <tbody>
+            <tr><td>${nuc(12, 6, 'C')}</td><td>6</td><td>12</td><td>6</td><td>6</td><td>6</td></tr>
+            <tr><td>${nuc(23, 11, 'Na')}</td><td>11</td><td>23</td><td>11</td><td>11</td><td>12</td></tr>
+            <tr><td>${nuc(32, 16, 'S')}</td><td>16</td><td>32</td><td>16</td><td>16</td><td>16</td></tr>
+          </tbody></table></div>
+        <div data-w="atom"></div>` },
+    ],
+  },
+  {
+    id: 5, sol: 'co', solName: 'CoCl₂(aq)', solFull: 'cobalt(II) chloride, pink solution',
+    short: 'Isotopes', title: 'Isotopes',
+    sum: 'Atoms of the same element with different numbers of neutrons, and how to calculate relative atomic mass.',
+    sections: [
+      { id: 'what', t: 'What isotopes are', html: `
+        <div class="def"><span class="eyebrow">Definition</span><p><b>Isotopes</b> are atoms of the same element that differ in <b>mass number</b>, that is, in the number of neutrons.</p></div>
+        <p>The isotopes of hydrogen are an example:</p>
+        <div data-w="h-iso"></div>` },
+      { id: 'properties', t: 'Properties and naming', html: `
+        <ul class="pts">
+          <li>Different isotopes have the <b>same chemical properties</b>.</li>
+          <li>They are usually named by their mass number, for example <b>uranium-235</b>.</li>
+          <li>Some elements have only one natural isotope, but most occur as a mixture of several, for example oxygen-16, oxygen-17 and oxygen-18.</li>
+          <li>Besides natural isotopes there are also <b>artificially produced</b> ones.</li>
+        </ul>` },
+      { id: 'ar', t: 'Relative atomic mass of an element', html: `
+        <p>From the A<sub>r</sub> of the element we can tell which isotope dominates in nature: its mass number is the closest to the A<sub>r</sub> of the element.</p>
+        <p>We can calculate the A<sub>r</sub> of an element if we know the abundance (fraction) and the relative atomic mass of each isotope:</p>
+        <div class="well formula">A<sub>r</sub>(element) = fraction<sub>1</sub> · A<sub>r,1</sub> + fraction<sub>2</sub> · A<sub>r,2</sub> + …</div>
+        <div data-w="iso"></div>` },
+    ],
+  },
+  {
+    id: 6, sol: 'cy', solName: 'K₂CrO₄(aq)', solFull: 'potassium chromate, yellow solution',
+    short: 'Ions', title: 'Ions',
+    sum: 'How cations and anions form, how to write them and how to name them.',
+    sections: [
+      { id: 'forming', t: 'How an ion forms', html: `
+        <div class="def"><span class="eyebrow">Definition</span><p><b>Ions</b> are particles with an electric charge. An ion forms when an atom <b>gains or loses electrons</b>.</p></div>
+        <div class="tiles">
+          <div class="tile plate"><span class="big">+</span><h4>Cation</h4><p>The atom <b>loses</b> e⁻ and becomes a positively charged ion.</p>
+            <p class="mono">K → K⁺ + 1e⁻<br>Ca → Ca²⁺ + 2e⁻</p></div>
+          <div class="tile plate"><span class="big">−</span><h4>Anion</h4><p>The atom <b>gains</b> e⁻ and becomes a negatively charged ion.</p>
+            <p class="mono">Cl + 1e⁻ → Cl⁻<br>O + 2e⁻ → O²⁻<br>S + 2e⁻ → S²⁻</p></div>
+        </div>
+        <p>The charge of an ion is written at the <b>top right</b> of the element symbol: K<sup>+</sup>, Ca<sup>2+</sup>, Cl<sup>−</sup>.</p>` },
+      { id: 'cations', t: 'Naming cations', html: `
+        <p>A simple cation keeps the name of the element followed by the word ion: potassium → <b>potassium ion</b>, calcium → <b>calcium ion</b>.</p>
+        <p>Transition elements can form ions with different charges (for example Fe<sup>2+</sup> and Fe<sup>3+</sup>), so the charge is shown with a Roman numeral: <b>iron(II) ion</b> and <b>iron(III) ion</b>.</p>` },
+      { id: 'anions', t: 'Naming anions', html: `
+        <p>A simple anion takes the stem of the element name, the ending <b>-ide</b> and the word ion.</p>
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Ion</th><th>Name</th></tr></thead>
+          <tbody>
+            <tr><td class="sym">Cl⁻</td><td>chloride ion</td></tr>
+            <tr><td class="sym">O²⁻</td><td>oxide ion</td></tr>
+            <tr><td class="sym">S²⁻</td><td>sulfide ion</td></tr>
+            <tr><td class="sym">N³⁻</td><td>nitride ion</td></tr>
+            <tr><td class="sym">P³⁻</td><td>phosphide ion</td></tr>
+            <tr><td class="sym">H⁻</td><td>hydride ion</td></tr>
+          </tbody></table></div>` },
+      { id: 'groups', t: 'Which elements form ions', html: `
+        <ul class="pts">
+          <li>Elements in <b>group VII</b> (group 17) are one electron short of a full outer shell. By gaining one electron they form an ion with a <b>1−</b> charge.</li>
+          <li>Atoms of the <b>noble gases</b> (group VIII, group 18) do not form ions, because they already have a stable electron configuration (an octet).</li>
+        </ul>` },
+      { id: 'difference', t: 'An ion differs from its atom only in electrons', html: `
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Particle</th><th>Protons</th><th>Neutrons</th><th>Electrons</th></tr></thead>
+          <tbody>
+            <tr><td>${nuc(23, 11, 'Na')}</td><td>11</td><td>12</td><td>11</td></tr>
+            <tr class="hl"><td>${nuc(23, 11, 'Na', '+')}</td><td>11</td><td>12</td><td>10</td></tr>
+            <tr><td>${nuc(40, 20, 'Ca')}</td><td>20</td><td>20</td><td>20</td></tr>
+            <tr class="hl"><td>${nuc(40, 20, 'Ca', '2+')}</td><td>20</td><td>20</td><td>18</td></tr>
+            <tr><td>${nuc(16, 8, 'O')}</td><td>8</td><td>8</td><td>8</td></tr>
+            <tr class="hl"><td>${nuc(16, 8, 'O', '2−')}</td><td>8</td><td>8</td><td>10</td></tr>
+          </tbody></table></div>
+        <div data-w="ion"></div>` },
+    ],
+  },
+  {
+    id: 7, sol: 'am', solName: '[Cu(NH₃)₄]²⁺(aq)', solFull: 'tetraamminecopper(II) ion, deep blue solution',
+    short: 'Electrons', title: 'Electron configuration',
+    sum: 'Orbitals, the rules for filling them, electron configuration and the excited state.',
+    sections: [
+      { id: 'orbital', t: 'Orbitals', html: `
+        <p>Electrons move around the nucleus in a region of space called an orbital.</p>
+        <div class="def"><span class="eyebrow">Definition</span><p>An <b>atomic orbital</b> is the region around the nucleus where an electron is found with <b>95 % probability</b>.</p></div>
+        <p>In 5 % of cases the electron can be outside this region. Orbitals differ in shape, size and orientation in space.</p>
+        <div data-w="shapes"></div>
+        <p>d and f orbitals have even more complex shapes.</p>` },
+      { id: 'rules', t: 'Three rules for placing electrons', html: `
+        <p>The arrangement of electrons in orbitals is called the <span class="term">electron configuration</span>.</p>
+        <div class="tiles">
+          <div class="tile plate"><span class="eyebrow">1 · Aufbau</span><h4>Aufbau principle</h4><p>Electrons fill the orbitals with the <b>lowest energy</b> first.</p></div>
+          <div class="tile plate"><span class="eyebrow">2 · Wolfgang Pauli, 1925</span><h4>Pauli exclusion principle</h4><p>One orbital holds <b>at most two electrons</b>, and they must have opposite spins (↑↓). Together they form an electron pair.</p></div>
+          <div class="tile plate"><span class="eyebrow">3 · Friedrich Hund, 1925</span><h4>Hund's rule</h4><p>Electrons occupy orbitals of equal energy (degenerate orbitals) <b>singly with parallel spins</b> before they start to pair up.</p></div>
+        </div>
+        <div class="well formula" style="font-size:clamp(.82rem,2.4vw,1.1rem)">1s &lt; 2s &lt; 2p &lt; 3s &lt; 3p &lt; 4s &lt; 3d &lt; 4p &lt; 5s &lt; 4d &lt; 5p &lt; 6s …<small>order in which orbitals fill, by energy</small></div>` },
+      { id: 'writing', t: 'Writing an electron configuration', html: `
+        <div class="tbl-wrap"><table class="tbl">
+          <thead><tr><th>Atom</th><th>Electrons</th><th>Configuration</th></tr></thead>
+          <tbody>
+            <tr><td>H</td><td>1</td><td class="sym">1s¹</td></tr>
+            <tr><td>Li</td><td>3</td><td class="sym">1s² 2s¹</td></tr>
+            <tr><td>Ne</td><td>10</td><td class="sym">1s² 2s² 2p⁶</td></tr>
+            <tr class="hl"><td>Ga</td><td>31</td><td class="sym">[Ar] 4s² 3d¹⁰ 4p¹</td></tr>
+          </tbody></table></div>
+        <p>The last row uses the <b>noble gas shorthand</b>: the inner electrons are replaced by the symbol of a noble gas in square brackets.</p>
+        <div data-w="config"></div>` },
+      { id: 'shells', t: 'Shells and subshells', html: `
+        <p>An <span class="term">electron shell</span> is the part of the electron cloud where electrons have similar energy (n = 1, 2, 3, 4 …). A <span class="term">subshell</span> is the part of a shell where the orbitals have the same energy: 2p<sub>x</sub>, 2p<sub>y</sub> and 2p<sub>z</sub> belong to the 2p subshell.</p>
+        <div class="well formula">maximum electrons in a shell = 2 · n²</div>
+        <div class="tiles">
+          <div class="tile plate"><span class="eyebrow">n = 1</span><span class="big">2</span></div>
+          <div class="tile plate"><span class="eyebrow">n = 2</span><span class="big">8</span></div>
+          <div class="tile plate"><span class="eyebrow">n = 3</span><span class="big">18</span></div>
+          <div class="tile plate"><span class="eyebrow">n = 4</span><span class="big">32</span></div>
+        </div>` },
+      { id: 'valence', t: 'Valence electrons', html: `
+        <p>The chemical properties of an element are set by how full its <b>outer shell</b> is. This shell is called the <span class="term">valence shell</span>, and the electrons in it are <span class="term">valence electrons</span>.</p>` },
+      { id: 'excited', t: 'The excited state', html: `
+        <p>The ground state of an atom is the most energetically favourable. If we give the atom energy, an electron can jump to a higher energy orbital. This is the <span class="term">excited state</span>. When the electron falls back to the ground state it <b>releases energy as light</b>.</p>
+        <div data-w="excite"></div>` },
+    ],
+  },
+];
+
+/* Questions: [chapter, question, [options; the first is correct], explanation] */
+const QUESTIONS = [
+  [1, 'What does chemistry study?', ['The composition, structure and properties of matter and how matter changes', 'The motion of bodies and the forces between them', 'The structure and function of living things', 'The formation and structure of the Earth'], 'Chemistry is the natural science of the composition, structure, properties and changes of matter.'],
+  [1, 'What is matter?', ['Anything that has mass and volume', 'Anything we can see', 'Anything that is solid', 'Anything that has energy'], 'Matter is anything that has mass and takes up space.'],
+  [1, 'What did modern chemistry develop from?', ['Alchemy', 'Astronomy', 'Medicine', 'Geometry'], 'The word comes from the Arabic al-kimia, the art of transformation.'],
+  [1, 'Who stated the law of conservation of mass in 1789?', ['Lavoisier', 'Proust', 'Dalton', 'Pauli'], 'Lavoisier, in 1789.'],
+  [1, 'Which law did Proust state in 1799?', ['The law of definite proportions', 'The law of conservation of mass', 'Atomic theory', 'The exclusion principle'], 'Proust\'s law is about definite (constant) mass ratios.'],
+  [1, 'Whose atomic theory dates from 1803 to 1808?', ['Dalton\'s', 'Lavoisier\'s', 'Proust\'s', 'Hund\'s'], 'Dalton\'s atomic theory was developed around 1803 to 1808.'],
+  [1, 'What is the base unit of mass?', ['kg', 'g', 'mol', 'L'], 'Mass is a base quantity with the symbol m and the base unit kilogram.'],
+  [1, 'Which of these quantities is derived?', ['Volume', 'Mass', 'Time', 'Temperature'], 'Volume (V) is a derived quantity; its units are m³, L and mL.'],
+  [1, 'What is the base unit of amount of substance?', ['mol', 'kg', 'kelvin', 'candela'], 'Amount of substance has the symbol n and the unit mol.'],
+  [1, 'What is the base unit of temperature?', ['kelvin', 'degree Celsius', 'ampere', 'candela'], 'Temperature has the symbol T and the base unit kelvin (K).'],
+  [1, 'Which of these quantities is a constant?', ['The speed of light', 'Temperature', 'Pressure', 'Volume'], 'A constant has a fixed value, for example the mass of an electron or the speed of light.'],
+  [1, 'Which of these quantities is a variable?', ['Pressure', 'The mass of an electron', 'The speed of light'], 'A variable can change: temperature, pressure, volume.'],
+
+  [2, 'What is GHS?', ['An internationally agreed system for labelling chemicals', 'A list of all known chemical elements', 'A European law banning poisons', 'A unit for measuring toxicity'], 'GHS stands for Globally Harmonized System.'],
+  [2, 'What does GHS stand for?', ['Globally Harmonized System', 'General Hazard Standard', 'Global Health Service', 'Guide for Hazardous Substances'], 'Globally Harmonized System.'],
+  [2, 'Which of these is NOT a GHS group of hazards?', ['Electrical hazards', 'Physical hazards', 'Health hazards', 'Environmental hazards'], 'The three groups are physical, health and environmental hazards.'],
+  [2, 'What do H statements describe?', ['The hazard of the substance', 'How to handle the substance', 'The price of the substance', 'The chemical formula of the substance'], 'H statements (hazard statements) are warnings.'],
+  [2, 'What do P statements describe?', ['How to handle the substance', 'The hazard of the substance', 'Who discovered the substance', 'How much substance is in the package'], 'P statements (precautionary statements) give precautions.'],
+  [2, 'What were H statements called before?', ['R phrases', 'S phrases', 'P phrases', 'N phrases'], 'R as in risk. The old R/S phrases are today\'s H/P statements.'],
+  [2, 'What were P statements called before?', ['S phrases', 'R phrases', 'H phrases', 'T phrases'], 'The old S phrases are today\'s P statements.'],
+  [2, 'Besides H and P statements, how else are hazardous substances labelled?', ['With pictograms', 'With the colour of the cap', 'With the shape of the bottle', 'With a barcode'], 'Pictograms are used together with H and P statements.'],
+
+  [3, 'What is toxicology?', ['The study of toxic substances and how they act', 'The study of atomic structure', 'The study of labelling chemicals', 'The study of chemical reactions in the cell'], 'Toxicology studies toxic substances and their effects.'],
+  [3, 'Which two kinds of poisoning are there?', ['Acute and chronic', 'Oral and dermal', 'Physical and chemical', 'Natural and artificial'], 'Poisoning is acute or chronic. Oral and dermal are routes of exposure.'],
+  [3, 'What is exposure through the skin called?', ['Dermal', 'Oral', 'Inhalation', 'Intravenous'], 'Dermal means through the skin.'],
+  [3, 'What does inhalation mean?', ['Entry through the respiratory system', 'Entry by swallowing', 'Entry through the skin', 'Entry into a vein'], 'Inhalation is respiratory exposure, through the airways.'],
+  [3, 'What does intravenous mean?', ['Into a vein', 'Through the skin', 'By swallowing', 'Through the airways'], 'Intravenous means into a vein.'],
+  [3, 'What does LD₅₀ tell us?', ['The amount of a substance that kills half of a tested population', 'The amount of a substance that kills all tested animals', 'The smallest amount of a substance that can be detected', 'The time it takes a substance to break down by half'], 'LD₅₀ is the median lethal dose.'],
+  [3, 'In which unit is LD₅₀ given?', ['mg of substance / kg of body mass', 'g / mol', 'mg / L', 'kg / m³'], 'Milligrams of substance per kilogram of body mass.'],
+  [3, 'What is stated together with an LD₅₀ value?', ['The test animal and the route of administration', 'The colour and smell of the substance', 'The name of the manufacturer', 'The boiling point'], 'The value depends on the species and on the route of exposure.'],
+  [3, 'LD₅₀(KCN) = 8.5 mg/kg. What dose corresponds to a mouse with a mass of 20 g?', ['0.17 mg', '1.7 mg', '170 mg', '0.425 mg'], 'x = 8.5 mg/kg · 0.020 kg = 0.17 mg.'],
+  [3, 'Substance A has an LD₅₀ of 5 mg/kg and substance B 500 mg/kg (same animal, same route). Which is more toxic?', ['Substance A', 'Substance B', 'They are equally toxic'], 'A lower LD₅₀ means a smaller amount already kills half of the population.'],
+
+  [4, 'What is an atom?', ['The smallest particle with the chemical properties of an element', 'The smallest particle with an electric charge', 'A particle made only of protons', 'The smallest particle of a compound'], 'An atom is the smallest particle that still has the chemical properties of an element.'],
+  [4, 'Which particles are in the atomic nucleus?', ['Protons and neutrons', 'Protons and electrons', 'Only neutrons', 'Electrons and neutrons'], 'Together, protons and neutrons are called nucleons.'],
+  [4, 'What is the charge of a neutron?', ['0', '+1', '−1', '+2'], 'A neutron (n⁰) has no charge.'],
+  [4, 'What does the atomic number Z tell us?', ['The number of protons', 'The number of neutrons', 'The sum of protons and neutrons', 'The mass of the atom in grams'], 'Z = number of protons = number of electrons in a neutral atom.'],
+  [4, 'What is the mass number A?', ['The sum of protons and neutrons', 'The number of electrons', 'The number of protons', 'The difference between protons and neutrons'], 'A = Z + N, the total number of nucleons.'],
+  [4, 'Why is an atom electrically neutral overall?', ['It has the same number of protons and electrons', 'It has the same number of protons and neutrons', 'Neutrons cancel the charge of the protons', 'Electrons have no charge'], 'The positive charge of the protons equals the negative charge of the electrons.'],
+  [4, 'How does the mass of an electron compare with the mass of a proton?', ['About 1/1836', 'About the same', 'About 1/12', 'About 1836 times greater'], 'The electron\'s mass is negligible, so almost all of an atom\'s mass is in the nucleus.'],
+  [4, 'How big is the nucleus compared with the whole atom?', ['20,000 to 100,000 times smaller', '10 to 100 times smaller', 'About the same size', '1836 times smaller'], 'The nucleus is extremely small, yet it holds almost all the mass.'],
+  [4, 'How many neutrons does a sodium atom with A = 23 and Z = 11 have?', ['12', '11', '23', '34'], 'N = A − Z = 23 − 11 = 12.'],
+  [4, 'How many electrons does a neutral sulfur atom (Z = 16, A = 32) have?', ['16', '32', '48', '8'], 'In a neutral atom the number of electrons equals Z.'],
+  [4, 'For relative atomic mass A<sub>r</sub>, what is the mass of an atom compared with?', ['1/12 of the mass of a ¹²C atom', 'The mass of a hydrogen atom', 'The mass of one proton', 'The mass of an oxygen atom'], 'A<sub>r</sub> tells how many times the mass of an atom is greater than 1/12 of the mass of a ¹²C atom.'],
+
+  [5, 'How do isotopes of the same element differ?', ['In the number of neutrons', 'In the number of protons', 'In the number of electrons', 'In their chemical properties'], 'Isotopes have the same Z and a different mass number.'],
+  [5, 'Which isotope of hydrogen is radioactive?', ['Tritium', 'Protium', 'Deuterium', 'None'], 'Tritium (³H) is radioactive.'],
+  [5, 'Which isotope of hydrogen is the most common in nature?', ['Protium', 'Deuterium', 'Tritium', 'They are equally common'], 'Protium (¹H) makes up 99.985 % of hydrogen.'],
+  [5, 'How many neutrons does deuterium (²H) have?', ['1', '0', '2', '3'], 'A = 2 and Z = 1, so N = 1.'],
+  [5, 'Which properties are the same for isotopes of one element?', ['Chemical properties', 'Mass numbers', 'Number of neutrons', 'Atomic masses'], 'Different isotopes have the same chemical properties.'],
+  [5, 'What does the number in the name uranium-235 mean?', ['The mass number', 'The atomic number', 'The number of neutrons', 'The number of electrons'], 'Isotopes are usually named by their mass number.'],
+  [5, 'How can you tell from the A<sub>r</sub> of an element which isotope dominates in nature?', ['Its mass number is closest to the A<sub>r</sub> of the element', 'The lightest isotope always dominates', 'The heaviest isotope always dominates', 'You cannot tell'], 'The A<sub>r</sub> of an element is a weighted average, so it is close to the most common isotope.'],
+  [5, 'An element has two isotopes: 75 % with A<sub>r</sub> = 35 and 25 % with A<sub>r</sub> = 37. What is the A<sub>r</sub> of the element?', ['35.5', '36', '35', '36.5'], '0.75 · 35 + 0.25 · 37 = 26.25 + 9.25 = 35.5.'],
+  [5, 'Which are the natural isotopes of oxygen?', ['Oxygen-16, oxygen-17 and oxygen-18', 'Oxygen-8, oxygen-9 and oxygen-10', 'Oxygen-14, oxygen-15 and oxygen-16', 'Only oxygen-16'], 'Most elements occur as a mixture of several isotopes.'],
+
+  [6, 'What is an ion?', ['A particle with an electric charge', 'An atom without neutrons', 'A particle without electrons', 'A neutral particle in the nucleus'], 'An ion forms when an atom gains or loses electrons.'],
+  [6, 'How does a cation form?', ['The atom loses electrons', 'The atom gains electrons', 'The atom loses protons', 'The atom gains neutrons'], 'When an atom loses e⁻, a positively charged ion forms.'],
+  [6, 'How does an anion form?', ['The atom gains electrons', 'The atom loses electrons', 'The atom gains protons', 'The atom loses neutrons'], 'When an atom gains e⁻, a negatively charged ion forms.'],
+  [6, 'How many electrons does a calcium atom lose to form Ca²⁺?', ['2', '1', '3', '20'], 'Ca → Ca²⁺ + 2e⁻.'],
+  [6, 'What is the name of the ion Cl⁻?', ['Chloride ion', 'Chlorine ion', 'Chlorate ion', 'Chlorite ion'], 'Simple anions take the ending -ide.'],
+  [6, 'What is the name of the ion S²⁻?', ['Sulfide ion', 'Sulfur ion', 'Sulfate ion', 'Sulfite ion'], 'Stem sulf- and the ending -ide.'],
+  [6, 'What is the name of the ion N³⁻?', ['Nitride ion', 'Nitrogen ion', 'Nitrate ion', 'Nitrite ion'], 'Stem nitr- and the ending -ide.'],
+  [6, 'What is the name of the ion Fe³⁺?', ['Iron(III) ion', 'Iron(II) ion', 'Ferride ion', 'Iron ide ion'], 'Transition elements form ions with different charges, so the charge is shown with a Roman numeral.'],
+  [6, 'What is the name of the ion K⁺?', ['Potassium ion', 'Potasside ion', 'Calcium ion', 'Potassate ion'], 'A simple cation keeps the element name followed by the word ion.'],
+  [6, 'Why do noble gas atoms not form ions?', ['They already have a stable electron configuration', 'They have no electrons', 'They have too many neutrons', 'They are always gases'], 'Group VIII (18) has an octet, so the atoms are stable.'],
+  [6, 'What charge do ions of group VII elements have?', ['1−', '1+', '2−', '7+'], 'They are one electron short of a full outer shell, so they gain one.'],
+  [6, 'How many electrons does the ion Ca²⁺ (Z = 20) have?', ['18', '20', '22', '2'], 'It lost 2 electrons: 20 − 2 = 18.'],
+  [6, 'How many electrons does the ion O²⁻ (Z = 8) have?', ['10', '8', '6', '2'], 'It gained 2 electrons: 8 + 2 = 10.'],
+  [6, 'How does an ion differ from an atom of the same element?', ['In the number of electrons', 'In the number of protons', 'In the number of neutrons', 'In the mass number'], 'Protons and neutrons stay the same; only the number of electrons changes.'],
+
+  [7, 'What is an atomic orbital?', ['The region around the nucleus where an electron is found with 95 % probability', 'The circular path an electron travels', 'The space in the nucleus where protons are', 'The distance between the nucleus and an electron'], 'An orbital is a region of probability. In 5 % of cases the electron is outside it.'],
+  [7, 'What shape is an s orbital?', ['Spherical', 'Dumbbell-shaped, two lobes', 'Ring-shaped', 'Cube-shaped'], 's orbitals are spheres, p orbitals have two lobes.'],
+  [7, 'How do the p<sub>x</sub>, p<sub>y</sub> and p<sub>z</sub> orbitals differ?', ['In their orientation in space', 'In energy', 'In the number of electrons', 'In shape'], 'They point along the x, y and z axes.'],
+  [7, 'What is the maximum number of electrons in one orbital?', ['2', '1', '6', '8'], 'Pauli principle: at most two electrons with opposite spins.'],
+  [7, 'What does the Pauli exclusion principle say?', ['An orbital holds at most two electrons with opposite spins', 'Electrons fill the lowest energy orbitals first', 'Equal energy orbitals are filled singly first', 'A shell holds at most 2 · n² electrons'], 'Wolfgang Pauli, 1925. Opposite spins form an electron pair.'],
+  [7, 'What does Hund\'s rule say?', ['Equal energy orbitals are first filled singly with parallel spins', 'An orbital holds at most two electrons', 'Electrons fill the highest energy first', 'The outer shell always has 8 electrons'], 'Friedrich Hund, 1925. Electrons pair up only once every equal energy orbital has one.'],
+  [7, 'By the Aufbau principle, which subshell fills first?', ['4s before 3d', '3d before 4s', 'Both at the same time', '4p before 4s'], 'Order: … 3p < 4s < 3d < 4p …'],
+  [7, 'What is the electron configuration of neon (10 e⁻)?', ['1s² 2s² 2p⁶', '1s² 2s⁸', '1s² 2p⁸', '1s² 2s² 2p⁴ 3s²'], 'An s subshell holds 2 electrons and a p subshell holds 6.'],
+  [7, 'What is the electron configuration of lithium (3 e⁻)?', ['1s² 2s¹', '1s³', '1s¹ 2s²', '1s² 2p¹'], '1s fills first, and the third electron goes into 2s.'],
+  [7, 'What is the noble gas shorthand for gallium (31 e⁻)?', ['[Ar] 4s² 3d¹⁰ 4p¹', '[Ne] 4s² 3d¹⁰ 4p¹', '[Ar] 4s² 4p¹¹', '[Kr] 4p¹'], 'Argon has 18 electrons; the remaining 13 are written after it.'],
+  [7, 'What is the maximum number of electrons in the shell n = 3?', ['18', '8', '9', '32'], '2 · n² = 2 · 9 = 18.'],
+  [7, 'How many orbitals does the 2p subshell have?', ['3', '1', '2', '6'], '2p<sub>x</sub>, 2p<sub>y</sub> and 2p<sub>z</sub>.'],
+  [7, 'What are valence electrons?', ['Electrons in the outer shell', 'Electrons in the first shell', 'Electrons in the nucleus', 'All electrons in the atom'], 'How full the outer shell is sets the chemical properties of the element.'],
+  [7, 'What happens when an electron falls from the excited state back to the ground state?', ['It releases energy as light', 'It absorbs energy from the surroundings', 'It leaves the atom', 'It turns into a proton'], 'The ground state is the most favourable; the electron releases the energy difference as light.'],
+].map((q, i) => ({ id: 'q' + (i + 1), ch: q[0], q: q[1], opts: q[2], why: q[3] }));
+
+/* Cards: [chapter, question, answer] */
+const CARDS = [
+  [1, 'What does chemistry study?', 'The <b>composition, structure and properties of matter</b> and <b>how matter changes</b>. It is a natural science.'],
+  [1, 'What is matter?', 'Anything that has <b>mass</b> and <b>volume</b>.'],
+  [1, 'Three milestones that started modern chemistry?', '<b>1789</b> law of conservation of mass (Lavoisier)<br><b>1799</b> law of definite proportions (Proust)<br><b>1803–1808</b> atomic theory (Dalton)'],
+  [1, 'Mass: kind of quantity, symbol, unit, how it is measured?', 'A <b>base</b> physical quantity, symbol <b>m</b>, base unit <b>kg</b>, measured with a <b>balance</b>.'],
+  [1, 'Volume: kind of quantity, symbol, units?', 'A <b>derived</b> quantity, symbol <b>V</b>, units <b>m³, L, mL</b>.'],
+  [1, 'List the seven base physical quantities with units.', 'length (m), mass (kg), time (s), electric current (A), temperature (K), amount of substance (mol), luminous intensity (cd)'],
+  [1, 'Constant and variable: difference and examples?', 'A <b>constant</b> has a fixed value (mass of an electron, speed of light).<br>A <b>variable</b> changes (temperature, pressure, volume).'],
+  [1, 'What does al-kimia mean?', 'Arabic: <b>the art of transformation</b>. Modern chemistry grew out of alchemy.'],
+
+  [2, 'What is GHS?', 'The internationally agreed <b>system for labelling chemicals</b> (Globally Harmonized System).'],
+  [2, 'Three groups of hazardous substances?', '<b>1.</b> physical hazards<br><b>2.</b> health hazards<br><b>3.</b> environmental hazards'],
+  [2, 'What are H statements?', '<b>Hazard statements</b>. They describe the <b>hazard of the substance</b>. Formerly R phrases (risk).'],
+  [2, 'What are P statements?', '<b>Precautionary statements</b>. They describe <b>how to handle the substance</b>. Formerly S phrases.'],
+  [2, 'What were H/P statements called before?', '<b>R/S phrases</b>: R (risk) is now H, S is now P.'],
+
+  [3, 'What is toxicology?', 'The study of <b>toxic substances</b> and how they <b>act</b>.'],
+  [3, 'Two kinds of poisoning?', '<b>Acute</b> and <b>chronic</b>.'],
+  [3, 'Four routes of exposure?', '<b>Oral</b> (swallowing), <b>inhalation</b> (airways), <b>dermal</b> (through the skin), <b>intravenous</b> (into a vein).'],
+  [3, 'What is LD₅₀?', 'The <b>median lethal dose</b>: the amount of a substance that kills <b>half</b> of a tested population.'],
+  [3, 'Unit of LD₅₀ and what else is stated?', '<b>mg of substance / kg of body mass</b>. The test animal and the route of administration are also stated.'],
+  [3, 'LD₅₀(KCN) = 8.5 mg/kg, the mouse has 20 g. Dose?', 'm = 20 g = 0.020 kg<br>x = 8.5 mg/kg · 0.020 kg = <b>0.17 mg KCN</b>'],
+
+  [4, 'What is an atom and what is it made of?', 'The smallest particle with the chemical properties of an element. It has a <b>nucleus</b> (+) and an <b>electron cloud</b> (−).'],
+  [4, 'Three subatomic particles and their charges?', '<b>Proton</b> p⁺ (+1), <b>neutron</b> n⁰ (0), <b>electron</b> e⁻ (−1). Protons and neutrons are in the nucleus (nucleons).'],
+  [4, 'What is the atomic number Z?', 'The <b>number of protons</b>. In a neutral atom it equals the number of electrons. It uniquely identifies the element.'],
+  [4, 'What is the mass number A and how do you get the number of neutrons?', 'A = protons + neutrons. <b>N = A − Z</b>'],
+  [4, 'Where is the mass of an atom?', 'Almost all of it is in the <b>nucleus</b>. An electron has about <b>1/1836</b> of the mass of a proton.'],
+  [4, 'How big is the nucleus compared with the atom?', 'About <b>20,000 to 100,000 times smaller</b> than the whole atom.'],
+  [4, 'What is relative atomic mass A<sub>r</sub>?', 'A number that tells how many times the mass of an atom is greater than <b>1/12 of the mass of a ¹²C atom</b>.'],
+  [4, 'Sodium: A = 23, Z = 11. How many p⁺, e⁻ and n⁰?', '<b>11</b> protons, <b>11</b> electrons, <b>12</b> neutrons (23 − 11).'],
+
+  [5, 'What are isotopes?', 'Atoms of the <b>same element</b> that differ in <b>mass number</b> (number of neutrons).'],
+  [5, 'Three isotopes of hydrogen?', '<b>Protium</b> ¹H (99.985 %), <b>deuterium</b> ²H (0.015 %), <b>tritium</b> ³H (radioactive).'],
+  [5, 'How are isotopes named?', 'By their <b>mass number</b>, for example uranium-235 or oxygen-16.'],
+  [5, 'How do you calculate the A<sub>r</sub> of an element from its isotopes?', 'A<sub>r</sub> = fraction₁ · A<sub>r,1</sub> + fraction₂ · A<sub>r,2</sub> + …<br>A weighted average by abundance.'],
+  [5, 'How can you tell which isotope dominates?', 'The one whose mass number is <b>closest to the A<sub>r</sub></b> of the element.'],
+  [5, 'Do isotopes have different chemical properties?', 'No. Different isotopes have the <b>same chemical properties</b>.'],
+
+  [6, 'What is an ion and how does it form?', 'A particle with an <b>electric charge</b>. It forms when an atom <b>gains or loses electrons</b>.'],
+  [6, 'Cation and anion?', '<b>Cation</b>: the atom loses e⁻, the charge is positive (K⁺, Ca²⁺).<br><b>Anion</b>: the atom gains e⁻, the charge is negative (Cl⁻, O²⁻).'],
+  [6, 'How are cations named?', 'Element name + the word ion: <b>potassium ion</b>, <b>calcium ion</b>.'],
+  [6, 'How are anions named?', 'Stem of the element name + <b>-ide</b>: chloride, oxide, sulfide, nitride, phosphide, hydride ion.'],
+  [6, 'Why do we write iron(II) and iron(III) ion?', 'Transition elements form ions with <b>different charges</b> (Fe²⁺, Fe³⁺), so the charge is shown with a Roman numeral.'],
+  [6, 'Why don\'t noble gases form ions?', 'They already have a <b>stable electron configuration</b> (an octet).'],
+  [6, 'What ions do group VII elements form?', 'They are one outer electron short, so they gain one: charge <b>1−</b>.'],
+  [6, 'How many p⁺, n⁰ and e⁻ does ⁴⁰Ca²⁺ (Z = 20) have?', '<b>20</b> protons, <b>20</b> neutrons, <b>18</b> electrons.'],
+
+  [7, 'What is an atomic orbital?', 'The region around the nucleus where an electron is found with <b>95 % probability</b>.'],
+  [7, 'Shapes of s and p orbitals?', '<b>s</b>: spherical.<br><b>p</b>: dumbbell-shaped, two lobes. p<sub>x</sub>, p<sub>y</sub>, p<sub>z</sub> differ in orientation.'],
+  [7, 'Aufbau principle?', 'Electrons fill the orbitals with the <b>lowest energy</b> first: 1s < 2s < 2p < 3s < 3p < 4s < 3d < 4p …'],
+  [7, 'Pauli exclusion principle?', 'An orbital holds <b>at most two electrons</b> with <b>opposite spins</b> (↑↓). That is an electron pair.'],
+  [7, 'Hund\'s rule?', 'Equal energy orbitals are first filled <b>singly with parallel spins</b>; only then do electrons pair up.'],
+  [7, 'Maximum electrons in shell n?', '<b>2 · n²</b>: 2, 8, 18, 32 for n = 1, 2, 3, 4.'],
+  [7, 'What are valence electrons?', 'Electrons in the <b>outer (valence) shell</b>. They set the chemical properties of the element.'],
+  [7, 'What is the excited state?', 'The atom absorbs energy and an electron moves to a higher orbital. When it returns to the ground state it <b>releases energy as light</b>.'],
+  [7, 'Noble gas shorthand: example for Ga?', '<b>[Ar] 4s² 3d¹⁰ 4p¹</b>. The inner electrons are replaced by the noble gas symbol.'],
+].map((c, i) => ({ id: 'c' + (i + 1), ch: c[0], q: c[1], a: c[2] }));
+
+/* Elements 1–36 */
+const ELEMENTS = [
+  ['H', 'hydrogen', 1], ['He', 'helium', 4], ['Li', 'lithium', 7], ['Be', 'beryllium', 9], ['B', 'boron', 11], ['C', 'carbon', 12],
+  ['N', 'nitrogen', 14], ['O', 'oxygen', 16], ['F', 'fluorine', 19], ['Ne', 'neon', 20], ['Na', 'sodium', 23], ['Mg', 'magnesium', 24],
+  ['Al', 'aluminium', 27], ['Si', 'silicon', 28], ['P', 'phosphorus', 31], ['S', 'sulfur', 32], ['Cl', 'chlorine', 35], ['Ar', 'argon', 40],
+  ['K', 'potassium', 39], ['Ca', 'calcium', 40], ['Sc', 'scandium', 45], ['Ti', 'titanium', 48], ['V', 'vanadium', 51], ['Cr', 'chromium', 52],
+  ['Mn', 'manganese', 55], ['Fe', 'iron', 56], ['Co', 'cobalt', 59], ['Ni', 'nickel', 58], ['Cu', 'copper', 63], ['Zn', 'zinc', 64],
+  ['Ga', 'gallium', 69], ['Ge', 'germanium', 74], ['As', 'arsenic', 75], ['Se', 'selenium', 80], ['Br', 'bromine', 79], ['Kr', 'krypton', 84],
+].map((e, i) => ({ z: i + 1, sym: e[0], name: e[1], a: e[2] }));
+
+const ION_NAMES = {
+  H: { 1: 'hydrogen ion', '-1': 'hydride ion' }, Li: { 1: 'lithium ion' }, Na: { 1: 'sodium ion' }, K: { 1: 'potassium ion' },
+  Mg: { 2: 'magnesium ion' }, Ca: { 2: 'calcium ion' }, Al: { 3: 'aluminium ion' },
+  N: { '-3': 'nitride ion' }, O: { '-2': 'oxide ion' }, F: { '-1': 'fluoride ion' },
+  P: { '-3': 'phosphide ion' }, S: { '-2': 'sulfide ion' }, Cl: { '-1': 'chloride ion' },
+};
+
+(() => {
+'use strict';
+
+/* ------------------------------------------------------------------ tools */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pad = n => String(n).padStart(2, '0');
+const pct = v => Math.round(v * 100);
+const fmt = (n, d = 3) => String(+(+n).toFixed(d));
+const num = s => { const v = parseFloat(String(s).replace(',', '.').replace(/\s/g, '')); return Number.isFinite(v) ? v : NaN; };
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const chOf = id => CHAPTERS.find(c => c.id === id);
+const SOLS = ['cu', 'cr', 'mn', 'ni', 'co', 'cy', 'am'];
+const ARROW = '<svg class="ch-go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const sup = s => String(s).replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g, m => m);
+
+/* ------------------------------------------------------------------ state */
+/* Progress lives only in this browser (localStorage). Nothing is sent anywhere. */
+const KEY = 'meniskus.en.v1';
+const blank = () => ({ v: 2, read: {}, q: {}, c: {}, qa: {}, ca: {}, runs: [], pref: {}, last: 0, t: 0 });
+let S = blank();
+function loadLocal() {
+  S = blank();
+  try { const raw = localStorage.getItem(KEY); if (raw) S = Object.assign(blank(), JSON.parse(raw)); } catch (e) { /* no storage */ }
+}
+function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* no storage */ } }
+const RUNS_MAX = 300;
+function logAnswer(id, ok) { const x = S.qa[id] || [0, 0, 0]; S.qa[id] = [x[0] + (ok ? 1 : 0), x[1] + (ok ? 0 : 1), Date.now()]; }
+function logCard(id, k) { const x = S.ca[id] || [0, 0, 0]; S.ca[id] = [x[0] + (k ? 1 : 0), x[1] + (k ? 0 : 1), Date.now()]; }
+function setPref(k, v) { S.pref = Object.assign({}, S.pref, { [k]: v }); save(); }
+function save() { S.t = Date.now(); saveLocal(); }
+function refreshProfile() { if (parseRoute().name === 'progress') paintProfile(); }
+
+/* --------------------------------------------------------------- progress */
+const qsOf = ch => QUESTIONS.filter(q => q.ch === ch);
+const csOf = ch => CARDS.filter(c => c.ch === ch);
+const readFrac = ch => { const c = chOf(ch); return new Set((S.read[ch] || []).filter(id => c.sections.some(s => s.id === id))).size / c.sections.length; };
+const quizFrac = ch => { const q = qsOf(ch); return q.filter(x => S.q[x.id] === 1).length / q.length; };
+const cardFrac = ch => { const c = csOf(ch); return c.filter(x => S.c[x.id] === 1).length / c.length; };
+const mastery = ch => 0.25 * readFrac(ch) + 0.45 * quizFrac(ch) + 0.30 * cardFrac(ch);
+const total = () => CHAPTERS.reduce((s, c) => s + mastery(c.id), 0) / CHAPTERS.length;
+const tubeLevel = m => 0.07 + 0.93 * m;
+
+/* ------------------------------------------------------------------ vessels */
+let vid = 0;
+const GEO = {
+  tube: { xl: 15.5, xr: 44.5, y0: 207, y1: 40, yb: 214, men: 3.2 },
+  beaker: { xl: 25, xr: 135, y0: 159, y1: 38, yb: 168, men: 3.4 },
+};
+function vessel(kind, sol, level, opts = {}) {
+  const id = 'vc' + (++vid);
+  const g = GEO[kind];
+  const attrs = `data-kind="${kind}" data-level="${level}" data-sol="${sol}"${opts.bubbles === false ? '' : ' data-bubbles="1"'} aria-hidden="true" focusable="false"`;
+  if (kind === 'tube') {
+    let ticks = '';
+    for (let i = 1; i <= 10; i++) { const y = (g.y0 + (g.y1 - g.y0) * i / 10).toFixed(1); ticks += `<path class="v-tick" d="M${i % 5 === 0 ? 35.5 : 40} ${y}H44.5"/>`; }
+    return `<svg class="vessel vessel--tube" viewBox="0 0 60 222" ${attrs}>
+      <defs><clipPath id="${id}"><path d="M15.5 12V194a14.5 14.5 0 0 0 29 0V12z"/></clipPath></defs>
+      <path class="v-glass" d="M12 12V194a18 18 0 0 0 36 0V12"/>
+      <g class="v-glow"><g clip-path="url(#${id})"><path class="v-liq" fill="url(#lg-${sol})" d=""/><path class="v-surf" d=""/><g class="v-bubs"></g></g></g>
+      ${ticks}
+      <path class="v-inner" d="M15.5 14V194a14.5 14.5 0 0 0 29 0V14"/>
+      <rect class="v-lip" x="7.5" y="6" width="45" height="7.5" rx="3.75"/>
+      <path class="v-shine" d="M20.500 24V178"/><path class="v-shine v-shine--2" d="M40.500 22V34"/>
+    </svg>`;
+  }
+  let ticks = '';
+  for (let i = 1; i <= 4; i++) { const y = (g.y0 + (g.y1 - g.y0) * i / 4).toFixed(1); ticks += `<path class="v-tick" d="M25 ${y}h12"/><text class="v-num" x="40" y="${(+y + 2.5).toFixed(1)}">${i * 25}</text>`; }
+  for (let i = 1; i <= 8; i += 2) { const y = (g.y0 + (g.y1 - g.y0) * i / 8).toFixed(1); ticks += `<path class="v-tick" d="M25 ${y}h6"/>`; }
+  return `<svg class="vessel vessel--beaker" viewBox="0 0 160 176" ${attrs}>
+    <defs><clipPath id="${id}"><path d="M25 12V151a10 10 0 0 0 10 10h90a10 10 0 0 0 10-10V12z"/></clipPath></defs>
+    <path class="v-glass" d="M13 11q9 0 9 10V151a13 13 0 0 0 13 13h90a13 13 0 0 0 13-13V21q0-10 9-10"/>
+    <g class="v-glow"><g clip-path="url(#${id})"><path class="v-liq" fill="url(#lg-${sol})" d=""/><path class="v-surf" d=""/><g class="v-bubs"></g></g></g>
+    ${ticks}
+    <path class="v-inner" d="M25 20V151a10 10 0 0 0 10 10h90a10 10 0 0 0 10-10V20"/>
+    <path class="v-shine" d="M127.500 30V140"/><path class="v-shine v-shine--2" d="M120 30V52"/>
+  </svg>`;
+}
+
+const Liquid = (() => {
+  const items = new Map();
+  let raf = 0, last = 0;
+  function draw(svg, s) {
+    const g = s.g, y = g.y0 + (g.y1 - g.y0) * Math.max(0, Math.min(1.04, s.lvl));
+    let top = '';
+    const N = 12;
+    for (let i = 0; i <= N; i++) {
+      const u = i / N, c = 2 * u - 1;
+      const yy = y - g.men * c * c + s.tilt * c + s.amp * Math.sin(u * 7 + s.ph);
+      top += (i ? 'L' : 'M') + (g.xl + (g.xr - g.xl) * u).toFixed(1) + ' ' + yy.toFixed(2);
+    }
+    s.liq.setAttribute('d', top + `L${g.xr} ${g.yb}L${g.xl} ${g.yb}Z`);
+    s.surf.setAttribute('d', top);
+    s.y = y;
+  }
+  function add(svg) {
+    if (items.has(svg)) return;
+    const g = GEO[svg.dataset.kind];
+    const s = { g, lvl: 0, v: 0, target: +svg.dataset.level || 0, tilt: 0, vt: 0, amp: 1.4, ph: Math.random() * 6, y: g.y0,
+      liq: $('.v-liq', svg), surf: $('.v-surf', svg), bubs: $('.v-bubs', svg), nextBub: performance.now() + rnd(600, 2600), bubbles: svg.dataset.bubbles === '1' };
+    if (reduced()) { s.lvl = s.target; s.amp = 0; }
+    items.set(svg, s);
+    draw(svg, s);
+    start();
+  }
+  function bubble(svg, s, now, burst) {
+    if (!s.bubbles || s.lvl < 0.12) return;
+    const g = s.g, c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    const x = rnd(g.xl + 5, g.xr - 5), r = rnd(1, burst ? 2.6 : 2.1), y0 = g.y0 - rnd(2, 10);
+    c.setAttribute('class', 'bub'); c.setAttribute('cx', x.toFixed(1)); c.setAttribute('cy', y0.toFixed(1)); c.setAttribute('r', r.toFixed(1));
+    const dy = Math.min(-8, s.y - y0 + 3);
+    c.style.setProperty('--dy', dy.toFixed(0) + 'px'); c.style.setProperty('--dx', rnd(-3, 3).toFixed(1) + 'px');
+    c.style.setProperty('--dur', (Math.abs(dy) / (burst ? 70 : 46) + 0.5).toFixed(2) + 's');
+    c.addEventListener('animationend', () => c.remove());
+    s.bubs.appendChild(c);
+  }
+  function frame(now) {
+    raf = 0;
+    const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now;
+    for (const [svg, s] of items) {
+      if (!svg.isConnected) { items.delete(svg); continue; }
+      s.v += ((s.target - s.lvl) * 38 - s.v * 7.5) * dt; s.lvl += s.v * dt;
+      s.vt += (-s.tilt * 70 - s.vt * 5) * dt; s.tilt += s.vt * dt;
+      s.amp += (0.55 - s.amp) * dt * 1.4; s.ph += dt * (2.2 + s.amp);
+      draw(svg, s);
+      if (now > s.nextBub) { bubble(svg, s, now); s.nextBub = now + rnd(900, 3800); }
+    }
+    start();
+  }
+  function start() { if (!raf && items.size && !reduced() && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+  document.addEventListener('visibilitychange', start);
+  return {
+    scan(root) { $$('svg.vessel', root).forEach(add); },
+    set(svg, level) {
+      const s = items.get(svg); if (!svg) return;
+      svg.dataset.level = level;
+      if (!s) return add(svg);
+      const up = level > s.target + 0.005; s.target = level;
+      if (reduced()) { s.lvl = level; draw(svg, s); return; }
+      s.amp = 2.6; if (up) for (let i = 0; i < 7; i++) setTimeout(() => svg.isConnected && bubble(svg, s, 0, true), i * 90);
+    },
+    kick(svg, f = 1) { const s = items.get(svg); if (s && !reduced()) { s.vt += f * 60 * (Math.random() < .5 ? -1 : 1); s.amp = 2.4; } },
+  };
+})();
+
+/* ------------------------------------------------------------ atom model */
+const ORDER = [['1s', 2], ['2s', 2], ['2p', 6], ['3s', 2], ['3p', 6], ['4s', 2], ['3d', 10], ['4p', 6]];
+function config(e, z) {
+  let left = e;
+  const c = ORDER.map(([n, cap]) => { const k = Math.min(cap, left); left -= k; return [n, k, cap]; });
+  if (z === e && (e === 24 || e === 29)) { c[5][1] = 1; c[6][1] = e === 24 ? 5 : 10; }
+  return c;
+}
+const shellsOf = c => { const s = [0, 0, 0, 0]; c.forEach(([n, k]) => { s[+n[0] - 1] += k; }); return s; };
+const cfgHTML = c => c.filter(x => x[1] > 0).map(([n, k]) => `${n}<sup>${k}</sup>`).join(' ');
+function cfgShort(c, z) {
+  const core = z > 18 ? ['Ar', 18] : z > 10 ? ['Ne', 10] : z > 2 ? ['He', 2] : null;
+  if (!core) return '';
+  let sum = 0; const rest = [];
+  for (const x of c) { if (sum >= core[1]) rest.push(x); sum += x[2]; }
+  return `[${core[0]}] ` + cfgHTML(rest);
+}
+function atomSVG(p, n, e, small) {
+  const sh = shellsOf(config(e)), R = [54, 84, 114, 142];
+  let out = `<svg class="atom" viewBox="0 0 300 300" role="img" aria-label="Atom model: ${p} protons, ${n} neutrons, ${e} electrons">`;
+  const used = Math.max(1, sh.filter(x => x > 0).length);
+  for (let i = 0; i < used; i++) {
+    out += `<circle class="a-ring" cx="150" cy="150" r="${R[i]}"/>`;
+    if (!small) out += `<text class="a-lbl" x="${150 + R[i] * 0.72}" y="${150 - R[i] * 0.72 - 3}">n=${i + 1}</text>`;
+    out += `<g class="a-orb" style="--t:${14 + i * 9}s">`;
+    for (let k = 0; k < sh[i]; k++) {
+      const a = (k / sh[i]) * Math.PI * 2 + i * 0.6;
+      out += `<circle class="a-e" cx="${(150 + R[i] * Math.cos(a)).toFixed(1)}" cy="${(150 + R[i] * Math.sin(a)).toFixed(1)}" r="${small ? 8 : 6}"/>`;
+    }
+    out += '</g>';
+  }
+  const tot = p + n, c = Math.min(small ? 9 : 5.2, 32 / Math.sqrt(tot || 1)), pr = Math.max(2.6, c * 0.92);
+  for (let i = 0; i < tot; i++) {
+    const isP = Math.floor((i + 1) * p / tot) > Math.floor(i * p / tot);
+    const r = tot === 1 ? 0 : c * Math.sqrt(i + 0.5), a = i * 2.399963;
+    out += `<circle class="${isP ? 'a-p' : 'a-n'}" cx="${(150 + r * Math.cos(a)).toFixed(1)}" cy="${(150 + r * Math.sin(a)).toFixed(1)}" r="${pr.toFixed(1)}"/>`;
+  }
+  return out + '</svg>';
+}
+const nucHTML = (a, z, sym, charge) => `<span class="nuc"><span class="nuc-s"><span>${a}</span><span>${z}</span></span>${sym}${charge ? `<sup>${charge}</sup>` : ''}</span>`;
+const chargeStr = q => q === 0 ? '' : (Math.abs(q) > 1 ? Math.abs(q) : '') + (q > 0 ? '+' : '−');
+
+/* ---------------------------------------------------------------- widgets */
+function wFrame(el, title, tag = 'Try it') {
+  el.className = 'widget plate';
+  el.innerHTML = `<div class="w-head"><h3>${title}</h3><span class="chip chip--plain">${tag}</span></div><div class="w-body"></div>`;
+  return $('.w-body', el);
+}
+function stepperHTML(id, label, dot) {
+  return `<div class="stepper"><span class="lbl">${dot ? `<i class="dot dot--${dot}"></i>` : ''}${label}</span>
+    <span class="stepper-ctl"><button type="button" data-step="${id}" data-d="-1" aria-label="${label}: fewer">−</button><output id="${id}"></output><button type="button" data-step="${id}" data-d="1" aria-label="${label}: more">+</button></span></div>`;
+}
+
+const W = {
+  si(el) {
+    const body = wFrame(el, 'Base physical quantities', 'Table');
+    const rows = [['length', 'l', 'metre', 'm'], ['mass', 'm', 'kilogram', 'kg'], ['time', 't', 'second', 's'], ['electric current', 'I', 'ampere', 'A'], ['temperature', 'T', 'kelvin', 'K'], ['amount of substance', 'n', 'mole', 'mol'], ['luminous intensity', 'I<sub>v</sub>', 'candela', 'cd']];
+    let hidden = false;
+    const paint = () => {
+      body.innerHTML = `<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Physical quantity</th><th>Quantity symbol</th><th>Base unit</th><th>Unit symbol</th></tr></thead><tbody>${rows.map(r =>
+        `<tr><td>${r[0]}</td>${r.slice(1).map((c, i) => `<td class="${i === 1 ? '' : 'sym'}">${hidden ? `<button type="button" class="hidecell" data-v="${encodeURIComponent(c)}" aria-label="Show">?</button>` : c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+        <div><button type="button" class="btn btn--sm" id="siToggle">${hidden ? 'Show all' : 'Test yourself: hide symbols and units'}</button></div>`;
+    };
+    paint();
+    body.addEventListener('click', e => {
+      const h = e.target.closest('.hidecell');
+      if (h) { h.outerHTML = decodeURIComponent(h.dataset.v); return; }
+      if (e.target.closest('#siToggle')) { hidden = !hidden; paint(); }
+    });
+  },
+
+  sorter(el, title, cats, items, tag) {
+    const body = wFrame(el, title, tag || 'Sort');
+    const key = el.dataset.w;
+    body.innerHTML = `<div class="sorter">${items.map((it, i) => `<div class="sort-row" data-i="${i}"><p>${it.t}</p><div class="picks">${cats.map((c, k) => `<button type="button" class="pick" id="${key}-${i}-${k}" data-k="${k}" aria-pressed="false">${c}</button>`).join('')}</div></div>`).join('')}</div><p class="w-note" aria-live="polite"></p>`;
+    const note = $('.w-note', body);
+    body.addEventListener('click', e => {
+      const b = e.target.closest('.pick'); if (!b) return;
+      const row = b.closest('.sort-row'), it = items[+row.dataset.i], ok = +b.dataset.k === it.c;
+      $$('.pick', row).forEach(x => x.setAttribute('aria-pressed', x === b));
+      row.classList.remove('ok', 'no'); void row.offsetWidth; row.classList.add(ok ? 'ok' : 'no');
+      if (it.note && ok && !$('small', row)) $('p', row).insertAdjacentHTML('afterbegin', `<small>${it.note}</small>`);
+      const done = $$('.sort-row.ok', body).length;
+      note.innerHTML = done === items.length ? '<b>All correct.</b>' : `Correct: <b>${done} / ${items.length}</b>`;
+    });
+  },
+  'sort-const'(el) {
+    W.sorter(el, 'Constant or variable?', ['constant', 'variable'], [
+      { t: 'mass of an electron', c: 0 }, { t: 'temperature', c: 1 }, { t: 'speed of light', c: 0 }, { t: 'pressure', c: 1 }, { t: 'volume', c: 1 },
+    ]);
+  },
+  'sort-hp'(el) {
+    W.sorter(el, 'H statement or P statement?', ['H', 'P'], [
+      { t: 'Highly flammable liquid and vapour.', c: 0, note: 'H225' },
+      { t: 'Keep out of reach of children.', c: 1, note: 'P102' },
+      { t: 'Toxic if swallowed.', c: 0, note: 'H301' },
+      { t: 'Wear protective gloves/protective clothing/eye protection/face protection.', c: 1, note: 'P280' },
+    ], 'Examples from the GHS lists');
+  },
+
+  ld50(el) {
+    const body = wFrame(el, 'LD₅₀ calculator');
+    let unit = 'g';
+    body.innerHTML = `<div class="fields">
+        <div class="field"><label class="raw" for="ldV">LD₅₀</label><div class="in"><input id="ldV" inputmode="decimal" value="8.5" autocomplete="off"><span class="unit">mg/kg</span></div></div>
+        <div class="field"><label for="ldM">Animal mass</label><div class="in"><input id="ldM" inputmode="decimal" value="20" autocomplete="off"><span class="seg"><button type="button" data-u="g" aria-pressed="true">g</button><button type="button" data-u="kg" aria-pressed="false">kg</button></span></div></div>
+      </div><div class="result" aria-live="polite"></div>
+      <p class="w-note">The default values come from the worked example: KCN and a 20 g mouse.</p>`;
+    const out = $('.result', body);
+    const calc = () => {
+      const ld = num($('#ldV', body).value), m = num($('#ldM', body).value);
+      if (!(ld > 0) || !(m > 0)) { out.innerHTML = '<span class="warn">Enter two positive numbers.</span>'; return; }
+      const kg = unit === 'g' ? m / 1000 : m, x = ld * kg;
+      out.innerHTML = `<span class="eyebrow">Dose for half of the population</span><b>${fmt(x, 4)} mg</b>
+        <span class="mono">${unit === 'g' ? `m = ${fmt(m)} g = ${fmt(kg, 5)} kg<br>` : ''}x = ${fmt(ld)} mg/kg · ${fmt(kg, 5)} kg = ${fmt(x, 4)} mg</span>`;
+    };
+    body.addEventListener('input', calc);
+    body.addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (!b) return; unit = b.dataset.u; $$('[data-u]', body).forEach(x => x.setAttribute('aria-pressed', x === b)); calc(); });
+    calc();
+  },
+
+  atom(el) {
+    const body = wFrame(el, 'Build an atom');
+    const st = { p: 6, n: 6, e: 6 };
+    body.innerHTML = `<div class="picks" role="group" aria-label="Examples">
+        <button type="button" class="pick" data-pre="6,6,6"><span class="mono">¹²</span>C</button>
+        <button type="button" class="pick" data-pre="11,12,11"><span class="mono">²³</span>Na</button>
+        <button type="button" class="pick" data-pre="16,16,16"><span class="mono">³²</span>S</button>
+        <button type="button" class="pick" data-pre="11,12,10"><span class="mono">²³</span>Na⁺</button>
+      </div>
+      <div class="w-grid"><div class="a-host"></div>
+      <div class="w-out"><div class="a-sym" aria-live="polite"></div>
+        <div class="steppers">${stepperHTML('atP', 'protons', 'p')}${stepperHTML('atN', 'neutrons', 'n')}${stepperHTML('atE', 'electrons', 'e')}</div>
+        <dl class="readout"></dl></div></div>`;
+    const lim = { p: [1, 20], n: [0, 24], e: [0, 20] }, map = { atP: 'p', atN: 'n', atE: 'e' };
+    const paint = () => {
+      const el0 = ELEMENTS[st.p - 1], A = st.p + st.n, q = st.p - st.e;
+      $('.a-host', body).innerHTML = atomSVG(st.p, st.n, st.e);
+      $('.a-sym', body).innerHTML = `<div class="bigsym">${nucHTML(A, st.p, el0.sym, chargeStr(q))}</div>
+        <p class="state-line"><span class="chip">${q === 0 ? 'nevtralen atom' : q > 0 ? 'kation' : 'anion'}</span>${el0.name}</p>`;
+      $('.readout', body).innerHTML = `<div><dt>Z</dt><dd>${st.p}</dd></div><div><dt>A = Z + N</dt><dd>${A}</dd></div><div><dt>N = A − Z</dt><dd>${st.n}</dd></div><div><dt>charge</dt><dd>${q === 0 ? '0' : chargeStr(q)}</dd></div>`;
+      $('#atP', body).textContent = st.p; $('#atN', body).textContent = st.n; $('#atE', body).textContent = st.e;
+    };
+    body.addEventListener('click', e => {
+      const s = e.target.closest('[data-step]'), p = e.target.closest('[data-pre]');
+      if (s) { const k = map[s.dataset.step]; st[k] = Math.max(lim[k][0], Math.min(lim[k][1], st[k] + +s.dataset.d)); paint(); }
+      if (p) { [st.p, st.n, st.e] = p.dataset.pre.split(',').map(Number); paint(); }
+    });
+    paint();
+  },
+
+  'h-iso'(el) {
+    el.className = 'trio';
+    el.innerHTML = [['protium', '¹H', 0, '99.985 %'], ['deuterium', '²H', 1, '0.015 %'], ['tritium', '³H', 2, 'radioactive']].map(r =>
+      `<figure class="plate">${atomSVG(1, r[2], 1, true)}<figcaption><b>${r[0]}</b><span>${r[1]} · 1 p⁺, ${r[2]} n⁰</span><span>${r[3]}</span></figcaption></figure>`).join('');
+  },
+
+  iso(el) {
+    const body = wFrame(el, 'A<sub>r</sub> calculator');
+    const PRE = {
+      chlorine: [['chlorine-35', 75.77, 34.969], ['chlorine-37', 24.23, 36.966]],
+      hydrogen: [['protium', 99.985, 1.008], ['deuterium', 0.015, 2.014]],
+    };
+    let rows = PRE.chlorine.map(r => r.slice());
+    body.innerHTML = `<div class="picks"><button type="button" class="pick" data-pre="chlorine">Example: chlorine</button><button type="button" class="pick" data-pre="hydrogen">Example: hydrogen</button><button type="button" class="pick" data-add="1">+ isotope</button></div>
+      <div class="iso-rows"></div><div class="iso-bar" aria-hidden="true"></div><div class="result" aria-live="polite"></div>
+      <p class="w-note">The chlorine and hydrogen figures are standard natural abundance data.</p>`;
+    const host = $('.iso-rows', body), out = $('.result', body), bar = $('.iso-bar', body);
+    const paintRows = () => {
+      host.innerHTML = rows.map((r, i) => `<div class="iso-row">
+        <div class="field"><label for="isoN${i}">Isotope</label><div class="in"><input id="isoN${i}" data-i="${i}" data-k="0" value="${r[0]}" autocomplete="off" style="font-family:var(--f-body)"></div></div>
+        <div class="field"><label for="isoP${i}">Abundance</label><div class="in"><input id="isoP${i}" data-i="${i}" data-k="1" inputmode="decimal" value="${fmt(r[1])}" autocomplete="off"><span class="unit">%</span></div></div>
+        <div class="field"><label class="raw" for="isoA${i}">A<sub>r</sub> of isotope</label><div class="in"><input id="isoA${i}" data-i="${i}" data-k="2" inputmode="decimal" value="${fmt(r[2])}" autocomplete="off"></div></div>
+        <button type="button" class="iso-del" data-del="${i}" aria-label="Remove isotope"${rows.length < 2 ? ' disabled' : ''}>×</button></div>`).join('');
+    };
+    const calc = () => {
+      const ok = rows.every(r => r[1] >= 0 && r[2] > 0), sum = rows.reduce((s, r) => s + r[1], 0);
+      bar.innerHTML = rows.map(r => `<i style="width:${Math.max(0, r[1]) / (sum || 1) * 100}%"></i>`).join('');
+      if (!ok) { out.innerHTML = '<span class="warn">Enter abundances and relative atomic masses.</span>'; return; }
+      const ar = rows.reduce((s, r) => s + r[1] / 100 * r[2], 0), top = rows.slice().sort((a, b) => b[1] - a[1])[0];
+      out.innerHTML = `<span class="eyebrow">Relative atomic mass of the element</span><b>A<sub>r</sub> = ${fmt(ar, 3)}</b>
+        <span class="mono">${rows.map(r => `${fmt(r[1] / 100, 5)} · ${fmt(r[2])}`).join(' + ')}</span>
+        ${Math.abs(sum - 100) > 0.05 ? `<span class="warn">The abundances add up to ${fmt(sum)} %, not 100 %.</span>` : `<span class="w-note"><b>${top[0]}</b> dominates: its mass is closest to the A<sub>r</sub> of the element.</span>`}`;
+    };
+    body.addEventListener('input', e => { const t = e.target; if (t.dataset.i === undefined) return; const i = +t.dataset.i, k = +t.dataset.k; rows[i][k] = k === 0 ? t.value : num(t.value); calc(); });
+    body.addEventListener('click', e => {
+      const p = e.target.closest('[data-pre]'), a = e.target.closest('[data-add]'), d = e.target.closest('[data-del]');
+      if (p) rows = PRE[p.dataset.pre].map(r => r.slice());
+      else if (a) { if (rows.length < 4) rows.push(['isotope ' + (rows.length + 1), 0, 1]); }
+      else if (d && rows.length > 1) rows.splice(+d.dataset.del, 1);
+      else return;
+      paintRows(); calc();
+    });
+    paintRows(); calc();
+  },
+
+  ion(el) {
+    const body = wFrame(el, 'Turn an atom into an ion');
+    const list = ['H', 'Li', 'N', 'O', 'F', 'Na', 'Mg', 'Al', 'P', 'S', 'Cl', 'K', 'Ca'];
+    let cur = ELEMENTS.find(e => e.sym === 'Na'), e = cur.z;
+    const noble = { 2: 'helium', 10: 'neon', 18: 'argon' };
+    body.innerHTML = `<div class="picks" role="group" aria-label="Element">${list.map(s => `<button type="button" class="pick" data-el="${s}" aria-pressed="${s === 'Na'}">${s}</button>`).join('')}</div>
+      <div class="w-grid"><div class="a-host"></div><div class="w-out"><div class="a-sym" aria-live="polite"></div>
+        <div class="hero-cta" style="margin:0"><button type="button" class="btn btn--sm" data-de="-1">Lose e⁻</button><button type="button" class="btn btn--sm" data-de="1">Gain e⁻</button><button type="button" class="linkbtn" data-de="0">back to atom</button></div>
+        <dl class="readout"></dl><p class="w-note"></p></div></div>`;
+    const paint = () => {
+      const q = cur.z - e, name = (ION_NAMES[cur.sym] || {})[q];
+      $('.a-host', body).innerHTML = atomSVG(cur.z, cur.a - cur.z, e);
+      $('.a-sym', body).innerHTML = `<div class="bigsym">${nucHTML(cur.a, cur.z, cur.sym, chargeStr(q))}</div>
+        <p class="state-line"><span class="chip">${q === 0 ? 'nevtralen atom' : q > 0 ? 'kation' : 'anion'}</span>${q === 0 ? cur.name : name || 'an ion this element does not usually form'}</p>`;
+      $('.readout', body).innerHTML = `<div><dt>protons</dt><dd>${cur.z}</dd></div><div><dt>neutrons</dt><dd>${cur.a - cur.z}</dd></div><div><dt>electrons</dt><dd>${e}</dd></div><div><dt>charge</dt><dd>${q === 0 ? '0' : chargeStr(q)}</dd></div>`;
+      $('.w-note', body).innerHTML = q !== 0 && noble[e] ? `The ion now has <b>${e} electrons</b>, the same as an atom of ${noble[e]}: a stable electron configuration.` : q === 0 ? 'Protons and neutrons stay the same. Only the number of electrons changes.' : e === 0 ? 'With no electrons, only the nucleus is left.' : 'This arrangement of electrons is not a noble gas configuration.';
+    };
+    body.addEventListener('click', ev => {
+      const b = ev.target.closest('[data-el]'), d = ev.target.closest('[data-de]');
+      if (b) { cur = ELEMENTS.find(x => x.sym === b.dataset.el); e = cur.z; $$('[data-el]', body).forEach(x => x.setAttribute('aria-pressed', x === b)); paint(); }
+      if (d) { const k = +d.dataset.de; e = k === 0 ? cur.z : Math.max(Math.max(0, cur.z - 3), Math.min(cur.z + 3, e + k)); paint(); }
+    });
+    paint();
+  },
+
+  shapes(el) {
+    const id = 'rg' + (++vid), lobe = 'M60 60C72 34 108 40 108 60C108 80 72 86 60 60Z';
+    const two = rot => `<g transform="rotate(${rot} 60 60)"><path class="sh-lobe" fill="url(#${id})" d="${lobe}"/><path class="sh-lobe" fill="url(#${id})" d="${lobe}" transform="rotate(180 60 60)"/></g>`;
+    const axes = '<path class="sh-axis" d="M8 60H112M60 8V112M22 98L98 22"/>';
+    const fig = (inner, name, desc) => `<div class="shape plate"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="${id}" cx=".4" cy=".35" r=".8"><stop offset="0" style="stop-color:var(--sol);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--sol-deep);stop-opacity:.95"/></radialGradient></defs>${axes}${inner}</svg><b>${name}</b><span>${desc}</span></div>`;
+    el.className = 'shapes';
+    el.innerHTML = fig(`<circle class="sh-lobe" fill="url(#${id})" cx="60" cy="60" r="32"/>`, 's', 'spherical') + fig(two(0), 'p<sub>x</sub>', 'two lobes, along the x axis') + fig(two(90), 'p<sub>y</sub>', 'two lobes, along the y axis') + fig(two(-45), 'p<sub>z</sub>', 'two lobes, along the z axis');
+  },
+
+  config(el) {
+    const body = wFrame(el, 'Electron configuration step by step');
+    let z = 8;
+    body.innerHTML = `<div class="stepper"><label class="lbl" for="cfgZ">Atomic number Z</label><span class="stepper-ctl"><button type="button" data-d="-1" aria-label="Fewer">−</button><output id="cfgOut"></output><button type="button" data-d="1" aria-label="More">+</button></span></div>
+      <input class="range" type="range" id="cfgZ" min="1" max="36" value="8" aria-label="Atomic number">
+      <div class="w-grid" style="align-items:start"><div class="orbs" aria-hidden="true"></div>
+      <div class="w-out"><div class="cfg-el" aria-live="polite"></div><div class="shellbar"></div><p class="w-note"></p></div></div>`;
+    const paint = () => {
+      const el0 = ELEMENTS[z - 1], c = config(z, z), sh = shellsOf(c), short = cfgShort(c, z);
+      $('#cfgOut', body).textContent = z; $('#cfgZ', body).value = z;
+      $('.orbs', body).innerHTML = c.slice().reverse().map(([n, k, cap]) => {
+        const m = cap / 2, ind = { s: 0, p: 1, d: 2 }[n[1]];
+        let boxes = '';
+        for (let i = 0; i < m; i++) { const up = i < Math.min(k, m), dn = i < k - m; boxes += `<span class="orb-box${up ? ' has' : ''}">${up ? '<i>↑</i>' : ''}${dn ? '<i>↓</i>' : ''}</span>`; }
+        return `<div class="orb-row${k ? '' : ' is-empty'}"><span>${n}</span><div class="orb-boxes" style="--ind:${ind}">${boxes}</div></div>`;
+      }).join('');
+      $('.cfg-el', body).innerHTML = `<p class="state-line"><span class="chip">${el0.sym} · Z = ${z}</span>${el0.name}</p>
+        <p class="cfg">${cfgHTML(c)}</p>${short ? `<p class="cfg" style="color:var(--ink-2)">${short}</p>` : ''}`;
+      $('.shellbar', body).innerHTML = sh.map((k, i) => `<div><span><b>${k}</b>of ${2 * (i + 1) ** 2} · n = ${i + 1}</span><div class="shell-v"><i class="liq" style="--level:${k / (2 * (i + 1) ** 2)}"></i></div></div>`).join('');
+      const outer = sh.reduce((a, k, i) => k > 0 ? i : a, 0);
+      $('.w-note', body).innerHTML = `The outer shell (n = ${outer + 1}) holds <b>${sh[outer]} electron${sh[outer] === 1 ? '' : 's'}</b>.` +
+        (z === 24 || z === 29 ? ' <b>Exception:</b> in chromium and copper the 4s subshell holds only one electron.' : '');
+    };
+    body.addEventListener('input', e => { if (e.target.id === 'cfgZ') { z = +e.target.value; paint(); } });
+    body.addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (b) { z = Math.max(1, Math.min(36, z + +b.dataset.d)); paint(); } });
+    paint();
+  },
+
+  excite(el) {
+    const body = wFrame(el, 'Excite an electron');
+    const wave = (x, y, n, dir) => { let d = `M${x} ${y}`; for (let i = 0; i < n; i++) d += `q${6 * dir} ${i % 2 ? 9 : -9} ${12 * dir} 0`; return d; };
+    body.innerHTML = `<div class="excite"><svg viewBox="0 0 420 170" role="img" aria-label="Two energy levels and an electron">
+        <path class="ex-lvl" d="M130 132H290"/><path class="ex-lvl" d="M130 40H290"/>
+        <text class="ex-txt" x="296" y="136">ground state</text><text class="ex-txt" x="296" y="44">higher orbital</text>
+        <text class="ex-txt" x="12" y="88">energy</text><text class="ex-txt" x="356" y="88">light</text>
+        <path class="ex-in" d="${wave(20, 100, 13, 1)}"/><path class="ex-out" d="${wave(232, 86, 13, 1)}"/>
+        <circle class="ex-e" cx="210" cy="132" r="10"/></svg></div>
+      <div class="hero-cta" style="margin:0;align-items:center"><button type="button" class="btn btn--fill" id="exBtn">Add energy</button><p class="state-line" aria-live="polite" id="exState">Ground state: the most favourable energy.</p></div>`;
+    const svg = $('svg', body), btn = $('#exBtn', body), state = $('#exState', body);
+    btn.addEventListener('click', () => {
+      btn.disabled = true;
+      const k = reduced() ? 0.2 : 1;
+      svg.classList.add('ex-absorb'); state.textContent = 'The atom absorbs energy …';
+      setTimeout(() => { svg.classList.add('ex-up'); state.textContent = 'Excited state: the electron is in a higher orbital.'; }, 450 * k);
+      setTimeout(() => { svg.classList.remove('ex-up', 'ex-absorb'); svg.classList.add('ex-emit'); state.textContent = 'The electron falls back and releases energy as light.'; }, 2100 * k);
+      setTimeout(() => { svg.classList.remove('ex-emit'); state.textContent = 'Ground state: the most favourable energy.'; btn.disabled = false; }, 3300 * k);
+    });
+  },
+};
+function mountWidgets(root) { $$('[data-w]', root).forEach(el => { const f = W[el.dataset.w]; if (f) f(el); }); }
+
+/* ------------------------------------------------------------------- quiz */
+const GEN = {
+  3() { const ld = pick([2, 5, 8.5, 12, 25, 40]), m = pick([20, 25, 30, 200, 250]), x = ld * m / 1000;
+    return { ch: 3, q: `A substance has an LD₅₀ of ${fmt(ld)} mg/kg. What dose corresponds to an animal with a mass of ${m} g?`, opts: [x, x * 10, x / 10, ld * m].map(v => fmt(v, 4) + ' mg'), why: `The mass is ${fmt(m / 1000, 3)} kg. x = ${fmt(ld)} mg/kg · ${fmt(m / 1000, 3)} kg = ${fmt(x, 4)} mg.` }; },
+  4() { const e = ELEMENTS[Math.floor(rnd(2, 20))], n = e.a - e.z;
+    return { ch: 4, q: `An atom of ${e.name} (${e.sym}) has A = ${e.a} and Z = ${e.z}. How many neutrons does it have?`, opts: [...new Set([n, e.z, e.a, e.a + e.z, n + 1, n - 1])].filter(v => v >= 0).slice(0, 4).map(String), why: `N = A − Z = ${e.a} − ${e.z} = ${n}.` }; },
+  5() { const a = pick([10, 20, 24, 35, 63, 79]), p = pick([20, 25, 40, 50, 60, 75, 80]), ar = (p * a + (100 - p) * (a + 2)) / 100;
+    return { ch: 5, q: `An element has two isotopes: ${p} % with A<sub>r</sub> = ${a} and ${100 - p} % with A<sub>r</sub> = ${a + 2}. What is the A<sub>r</sub> of the element?`, opts: [...new Set([ar, a + 1, ((100 - p) * a + p * (a + 2)) / 100, a + 2, a, a + 0.5].map(v => fmt(v, 2)))].slice(0, 4), why: `${fmt(p / 100)} · ${a} + ${fmt((100 - p) / 100)} · ${a + 2} = ${fmt(ar, 2)}.` }; },
+  6() { const [sym, z, q] = pick([['Na', 11, 1], ['K', 19, 1], ['Mg', 12, 2], ['Al', 13, 3], ['Cl', 17, -1], ['S', 16, -2], ['N', 7, -3], ['F', 9, -1], ['Li', 3, 1]]), e = z - q;
+    return { ch: 6, q: `How many electrons does the ion ${sym}<sup>${chargeStr(q)}</sup> (Z = ${z}) have?`, opts: [...new Set([e, z, z + q, Math.abs(q), e + 1])].slice(0, 4).map(String), why: `The atom has ${z} electrons. ${q > 0 ? `It lost ${q}` : `It gained ${-q}`}: ${z} ${q > 0 ? '−' : '+'} ${Math.abs(q)} = ${e}.` }; },
+  7() { const z = Math.floor(rnd(3, 19)), e = ELEMENTS[z - 1], alt = [z, z + 1, z - 1, z + 2].map(k => cfgHTML(config(k)));
+    return { ch: 7, q: `What is the electron configuration of ${e.sym} (${z} e⁻)?`, opts: [...new Set(alt)], why: `Orbitals are filled in order of increasing energy until all ${z} electrons are placed.` }; },
+};
+function buildQuiz(chs, n, withGen = true) {
+  const pool = QUESTIONS.filter(q => chs.includes(q.ch));
+  const fresh = shuffle(pool.filter(q => S.q[q.id] !== 1)), done = shuffle(pool.filter(q => S.q[q.id] === 1));
+  let qs = fresh.concat(done).slice(0, n);
+  if (withGen) {
+    const gens = shuffle(chs.filter(c => GEN[c])).slice(0, Math.max(1, Math.round(n / 5)));
+    gens.forEach((c, i) => { if (qs.length > i) qs[qs.length - 1 - i] = Object.assign({ id: null }, GEN[c]()); });
+  }
+  return shuffle(qs);
+}
+function fx(btn, kind) {
+  if (reduced()) return;
+  for (let i = 0; i < (kind === 'bub' ? 12 : 16); i++) {
+    const s = document.createElement('span'), size = kind === 'bub' ? rnd(5, 12) : rnd(3, 6);
+    s.className = 'fx fx-' + kind;
+    s.style.cssText = `left:${rnd(4, 96)}%;width:${size}px;height:${size}px;--d:${rnd(.7, 1.5)}s;--dl:${rnd(0, .5)}s;--x:${rnd(-14, 14)}px;--y:${btn.offsetHeight - 14 - rnd(0, 5)}px`;
+    btn.appendChild(s);
+    if (kind === 'bub') s.addEventListener('animationend', () => s.remove());
+  }
+}
+function runQuiz(host, qs, opts = {}) {
+  let i = 0, right = 0; const wrong = [];
+  const show = () => {
+    const q = qs[i], ch = chOf(q.ch), order = shuffle(q.opts.map((t, k) => ({ t, ok: k === 0 })));
+    host.dataset.sol = ch.sol;
+    host.innerHTML = `<div class="q-top"><span class="capillary" style="--v:${i / qs.length}"${i ? '' : ' data-empty="1"'}><i></i></span><span class="mono">${i + 1} / ${qs.length}</span></div>
+      <div><span class="chip">${pad(ch.id)} · ${ch.title}</span></div>
+      <h2 class="q-text" tabindex="-1">${q.q}</h2>
+      <div class="opts">${order.map((o, k) => `<button type="button" class="opt" data-k="${k}"><span class="opt-k">${'ABCD'[k]}</span><span class="opt-t">${o.t}</span></button>`).join('')}</div>
+      <div class="q-slot" aria-live="polite"></div>`;
+    $('.opts', host).addEventListener('click', e => {
+      const b = e.target.closest('.opt'); if (!b || b.disabled) return;
+      const ok = order[+b.dataset.k].ok;
+      $$('.opt', host).forEach((x, k) => { x.disabled = true; if (order[k].ok) x.classList.add('is-right'); else if (x === b) x.classList.add('is-wrong'); else x.classList.add('is-dim'); });
+      fx(ok ? b : $('.opt.is-right', host), 'bub'); if (!ok) fx(b, 'sed');
+      if (ok) right++; else wrong.push(q);
+      if (q.id) { S.q[q.id] = ok ? 1 : 0; logAnswer(q.id, ok); save(); refreshMeters(); }
+      const lastQ = i === qs.length - 1;
+      $('.q-slot', host).innerHTML = `<div class="q-fb ${ok ? 'ok' : 'no'}"><div><strong>${ok ? 'Correct.' : 'Not quite.'}</strong><p>${q.why}</p></div><button type="button" class="btn btn--fill" id="qNext">${lastQ ? 'Finish' : 'Next'}</button></div>`;
+      const nx = $('#qNext', host); nx.focus({ preventScroll: true });
+      nx.addEventListener('click', () => { i++; if (i < qs.length) show(); else done(); });
+    });
+  };
+  const done = () => {
+    const f = right / qs.length;
+    S.runs = (S.runs || []).concat({ t: Date.now(), ch: [...new Set(qs.map(q => q.ch))], n: qs.length, r: right, w: wrong.filter(q => q.id).map(q => q.id) }).slice(-RUNS_MAX); save();
+    host.dataset.sol = opts.sol || 'am';
+    host.innerHTML = `<div class="q-done">${vessel('beaker', opts.sol || 'am', f)}
+      <div><span class="eyebrow">Result</span><div class="q-score">${right}<small> / ${qs.length}</small></div>
+      <p>${f === 1 ? 'All correct. The level is at the top.' : f >= 0.7 ? 'Good. Repeat the wrong answers and the beaker will be full.' : 'Read the chapter once more and try again.'}</p>
+      <div class="hero-cta" style="margin:0"><button type="button" class="btn btn--fill" id="qAgain">New quiz</button>${wrong.length ? '<button type="button" class="btn" id="qWrong">Repeat wrong ones</button>' : ''}${opts.exit ? `<a class="btn" href="${opts.exit[0]}">${opts.exit[1]}</a>` : ''}</div></div>
+      ${wrong.length ? `<div class="q-review"><span class="eyebrow">Wrong answers</span>${wrong.map(q => `<details><summary>${q.q}</summary><p><b>${q.opts[0]}</b></p><p>${q.why}</p></details>`).join('')}</div>` : ''}</div>`;
+    Liquid.scan(host);
+    $('#qAgain', host).addEventListener('click', () => opts.again && opts.again());
+    const w = $('#qWrong', host); if (w) w.addEventListener('click', () => runQuiz(host, shuffle(wrong), opts));
+    if (opts.onDone) opts.onDone();
+  };
+  show();
+}
+
+/* ------------------------------------------------------------------ views */
+const view = $('#view');
+let observers = [];
+const cleanup = () => { observers.forEach(o => o.disconnect()); observers = []; };
+
+function refreshMeters() {
+  const t = total();
+  $('#topMeter').innerHTML = `<span class="capillary" style="--v:${t}"${t ? '' : ' data-empty="1"'}><i></i></span><span>${pct(t)} %</span>`;
+  $$('[data-meter]').forEach(el => {
+    const m = mastery(+el.dataset.meter);
+    if (el.matches('svg.vessel')) Liquid.set(el, el.dataset.kind === 'tube' ? tubeLevel(m) : m);
+    else if (el.matches('.capillary')) { el.style.setProperty('--v', m); el.toggleAttribute('data-empty', !m); }
+    else el.textContent = pct(m) + (el.dataset.unit === '0' ? '' : ' %');
+  });
+  $$('[data-total]').forEach(el => { el.textContent = pct(t); });
+  $$('[data-part]').forEach(el => { const [ch, k] = el.dataset.part.split(':'); el.textContent = partText(+ch, k); });
+}
+function partText(ch, k) {
+  if (k === 'r') return `${new Set(S.read[ch] || []).size}/${chOf(ch).sections.length}`;
+  if (k === 'q') return `${qsOf(ch).filter(x => S.q[x.id] === 1).length}/${qsOf(ch).length}`;
+  return `${csOf(ch).filter(x => S.c[x.id] === 1).length}/${csOf(ch).length}`;
+}
+
+function viewHome() {
+  const next = CHAPTERS.find(c => c.id === S.last && mastery(c.id) < 0.995) || CHAPTERS.find(c => mastery(c.id) < 0.995) || CHAPTERS[0];
+  const known = CARDS.filter(c => S.c[c.id] === 1).length, solved = QUESTIONS.filter(q => S.q[q.id] === 1).length;
+  const started = total() > 0;
+  return `
+  <section class="hero">
+    <div class="hero-top">
+      <span class="eyebrow"><b>Chemistry</b> · 7 chapters, first year</span>
+      <h1>Knowledge shows at the <em>meniscus</em>.</h1>
+      <p class="hero-lead">Each test tube is one chapter. As you read, take quizzes and flip cards, the level inside it rises.</p>
+      <div class="hero-cta">
+        <a class="btn btn--fill btn--lg" href="#p${next.id}" data-flood="${next.sol}" data-sol="${next.sol}">${started ? 'Continue' : 'Start'}: ${next.title}</a>
+        <a class="btn btn--lg" href="#quiz">Mixed quiz</a>
+      </div>
+    </div>
+    <div class="hero-stats">
+        <div class="stat"><b><span data-total>${pct(total())}</span><small>%</small></b><span>mastered overall</span></div>
+        <div class="stat"><b>${solved}<small>/ ${QUESTIONS.length}</small></b><span>questions answered correctly</span></div>
+        <div class="stat"><b>${known}<small>/ ${CARDS.length}</small></b><span>cards you know</span></div>
+    </div>
+    <div class="rack-wrap">
+      <div class="rack" id="rack">
+        <span class="rack-bar" aria-hidden="true"></span>
+        ${CHAPTERS.map(c => { const m = mastery(c.id); return `<a class="tube" href="#p${c.id}" data-flood="${c.sol}" data-sol="${c.sol}" aria-label="Chapter ${c.id}: ${c.title}, ${pct(m)} % mastered">
+          <span class="tube-pct" data-meter="${c.id}">${pct(m)} %</span>
+          ${vessel('tube', c.sol, tubeLevel(m)).replace('<svg ', `<svg data-meter="${c.id}" `)}
+          <span class="tube-no">${pad(c.id)}</span><span class="tube-name">${c.short}</span></a>`; }).join('')}
+      </div>
+      <div class="rack-foot" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <div class="sec-title"><h2>Chapters</h2><p>Level = 25 % reading, 45 % quiz, 30 % cards.</p></div>
+  <ol class="chapters plate">
+    ${CHAPTERS.map(c => { const m = mastery(c.id); return `<li data-sol="${c.sol}"><a class="ch-row" href="#p${c.id}" data-flood="${c.sol}">
+      <span class="ch-no">${pad(c.id)}</span>
+      <div class="ch-main"><h3>${c.title}</h3><p>${c.sum}</p><div class="ch-meta"><span class="chip" title="${c.solFull}">${c.solName}</span><span class="chip chip--plain">${c.sections.length} sections</span><span class="chip chip--plain">${qsOf(c.id).length} questions</span></div></div>
+      <div class="ch-prog"><span class="mono"><span>mastered</span><span>${pct(m)} %</span></span><span class="capillary" style="--v:${m}"${m ? '' : ' data-empty="1"'}><i></i></span></div>
+      ${ARROW}</a></li>`; }).join('')}
+  </ol>
+
+  <div class="sec-title"><h2>Practice</h2></div>
+  <div class="duo">
+    <a class="duo-card plate" href="#cards" data-sol="co"><span class="eyebrow"><b>${CARDS.length} cards</b></span><h3>Cards</h3><p>The question is on top, the answer is below the surface. Pour off the liquid and check if you knew it.</p></a>
+    <a class="duo-card plate" href="#lab" data-sol="ni"><span class="eyebrow"><b>6 tools</b></span><h3>Lab</h3><p>Build an atom, make an ion, place electrons and calculate A<sub>r</sub> or LD<sub>50</sub>.</p></a>
+  </div>`;
+}
+
+function viewChapter(c) {
+  const m = mastery(c.id), nx = CHAPTERS[c.id % CHAPTERS.length];
+  return `
+  <a class="back" href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>All chapters</a>
+  <header class="ch-head">
+    <div>
+      <span class="eyebrow"><b>Chapter ${pad(c.id)}</b> · solution ${c.solName}</span>
+      <h1>${c.title}</h1>
+      <p class="lead">${c.sum}</p>
+      <div class="hero-cta"><a class="btn btn--fill" href="#p${c.id}" data-jump="check">Test yourself</a><a class="btn" href="#cards" data-cards="${c.id}">Cards (${csOf(c.id).length})</a></div>
+    </div>
+    <div class="ch-beaker">
+      ${vessel('beaker', c.sol, m).replace('<svg ', `<svg data-meter="${c.id}" `)}
+      <b data-meter="${c.id}">${pct(m)} %</b>
+      <span>reading <span data-part="${c.id}:r">${partText(c.id, 'r')}</span> · quiz <span data-part="${c.id}:q">${partText(c.id, 'q')}</span> · cards <span data-part="${c.id}:c">${partText(c.id, 'c')}</span></span>
+    </div>
+  </header>
+  <div class="ch-body">
+    <nav class="toc" aria-label="Sections"><span class="eyebrow">Sections</span>
+      ${c.sections.map(s => `<a href="#p${c.id}" data-jump="s-${s.id}" data-toc="${s.id}" class="${(S.read[c.id] || []).includes(s.id) ? 'is-read' : ''}"><i></i><span>${s.t}</span></a>`).join('')}
+      <a href="#p${c.id}" data-jump="check"><i style="visibility:hidden"></i><span>Test yourself</span></a>
+    </nav>
+    <div class="prose">
+      ${c.sections.map(s => `<section class="sec" id="s-${s.id}" data-sec="${s.id}"><h2>${s.t}</h2>${s.html}<i class="sec-end" aria-hidden="true"></i></section>`).join('')}
+      <section class="sec" id="check"><h2>Test yourself</h2>
+        <div class="quiz plate" id="chQuiz"><div class="q-start"><p>${qsOf(c.id).length} questions from this chapter${GEN[c.id] ? ' plus a calculation with fresh numbers' : ''}. Questions you have not answered correctly yet come first.</p><button type="button" class="btn btn--fill btn--lg" id="chQuizStart">Start quiz</button></div></div>
+      </section>
+      <a class="next plate" href="#p${nx.id}" data-flood="${nx.sol}" data-sol="${nx.sol}" style="text-decoration:none;color:inherit;margin:0">
+        <span class="next-no">${pad(nx.id)}</span><div><span class="eyebrow">Next chapter</span><h3>${nx.title}</h3><p>${nx.sum}</p></div>${ARROW}</a>
+    </div>
+  </div>`;
+}
+function afterChapter(c) {
+  if (S.last !== c.id) { S.last = c.id; save(); }
+  const start = () => runQuiz($('#chQuiz'), buildQuiz([c.id], 8), { sol: c.sol, again: start });
+  $('#chQuizStart').addEventListener('click', start);
+  // read: the end of a section was on screen
+  const seen = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      const id = en.target.parentElement.dataset.sec;
+      setTimeout(() => {
+        if (!en.target.isConnected) return;
+        const r = en.target.getBoundingClientRect();
+        if (r.top > innerHeight) return;
+        const list = S.read[c.id] || (S.read[c.id] = []);
+        if (list.includes(id)) return;
+        list.push(id); save(); refreshMeters();
+        const t = $(`[data-toc="${id}"]`); if (t) t.classList.add('is-read');
+      }, 1300);
+    });
+  }, { threshold: 0 });
+  $$('.sec-end').forEach(el => seen.observe(el));
+  const now = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) { $$('.toc a').forEach(a => a.classList.toggle('is-now', a.dataset.toc === en.target.dataset.sec)); } });
+  }, { rootMargin: '-20% 0px -65% 0px' });
+  $$('.sec[data-sec]').forEach(el => now.observe(el));
+  observers.push(seen, now);
+}
+
+const cardsState = { ch: 0, deck: [], i: 0, known: 0 };
+function viewCards() {
+  if (typeof S.pref.fc === 'number' && (S.pref.fc === 0 || chOf(S.pref.fc))) cardsState.ch = S.pref.fc;
+  return `<header class="page-head"><span class="eyebrow"><b>Cards</b> · ${CARDS.length} questions</span><h1>The answer is below the surface.</h1><p>Answer in your head first, then pour off the liquid. Cards you do not know yet come first.</p></header>
+  <div class="fc-bar"><div class="tabs" role="group" aria-label="Chapter">
+    <button type="button" class="pick" data-fc="0" aria-pressed="${cardsState.ch === 0}">All</button>
+    ${CHAPTERS.map(c => `<button type="button" class="pick" data-sol="${c.sol}" data-fc="${c.id}" aria-pressed="${cardsState.ch === c.id}"><span class="mono">${pad(c.id)}</span>${c.short}</button>`).join('')}
+  </div></div>
+  <div id="fcHost"></div>
+  <p class="fc-hint">space: pour · 1: not yet · 2: I know it</p>`;
+}
+function afterCards() {
+  const host = $('#fcHost');
+  const deal = () => {
+    const pool = CARDS.filter(c => !cardsState.ch || c.ch === cardsState.ch);
+    cardsState.deck = shuffle(pool.filter(c => S.c[c.id] !== 1)).concat(shuffle(pool.filter(c => S.c[c.id] === 1)));
+    cardsState.i = 0; cardsState.known = 0; paint();
+  };
+  const paint = () => {
+    const d = cardsState.deck, c = d[cardsState.i];
+    if (!c) {
+      host.innerHTML = `<div class="empty plate"><span class="eyebrow">End of deck</span><h2>You know ${cardsState.known} of ${d.length}.</h2><p>${cardsState.known === d.length ? 'You know every card in this deck.' : 'Cards you do not know yet will be on top next time.'}</p><button type="button" class="btn btn--fill" id="fcAgain">Another round</button></div>`;
+      $('#fcAgain').addEventListener('click', deal); return;
+    }
+    const ch = chOf(c.ch);
+    host.innerHTML = `<article class="fc plate swap" data-sol="${ch.sol}">
+      <div class="fc-top"><span class="chip">${pad(ch.id)} · ${ch.title}</span><span class="mono">${cardsState.i + 1} / ${d.length}</span></div>
+      <h2 class="fc-q">${c.q}</h2>
+      <button type="button" class="fc-vessel" id="fcVessel" aria-expanded="false" aria-label="Show answer">
+        <span class="fc-a" aria-hidden="true">${c.a}</span>
+        <span class="fc-cover"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>Pour off and see the answer</span></span>
+      </button>
+      <div class="fc-actions" hidden><button type="button" class="btn" data-know="0">Not yet</button><button type="button" class="btn btn--fill" data-know="1">I know it</button></div>
+    </article>`;
+  };
+  const flip = () => {
+    const v = $('#fcVessel'); if (!v || v.getAttribute('aria-expanded') === 'true') return;
+    v.setAttribute('aria-expanded', 'true'); v.removeAttribute('aria-label'); $('.fc-a', v).removeAttribute('aria-hidden'); $('.fc-actions', host).hidden = false;
+  };
+  const rate = k => {
+    const c = cardsState.deck[cardsState.i]; if (!c || $('.fc-actions', host).hidden) return;
+    S.c[c.id] = k; logCard(c.id, k); if (k) cardsState.known++; save(); refreshMeters(); cardsState.i++; paint();
+  };
+  host.addEventListener('click', e => { if (e.target.closest('#fcVessel')) flip(); const b = e.target.closest('[data-know]'); if (b) rate(+b.dataset.know); });
+  $('.tabs', view).addEventListener('click', e => { const b = e.target.closest('[data-fc]'); if (!b) return; cardsState.ch = +b.dataset.fc; setPref('fc', cardsState.ch); $$('[data-fc]', view).forEach(x => x.setAttribute('aria-pressed', x === b)); deal(); });
+  keyHandler = e => {
+    if (e.target.closest('input, textarea') || e.metaKey || e.ctrlKey) return;
+    if (e.key === ' ' && !e.target.closest('button, a')) { e.preventDefault(); flip(); }
+    if (e.key === '1') rate(0); if (e.key === '2') rate(1);
+  };
+  deal();
+}
+
+const quizState = { chs: CHAPTERS.map(c => c.id), n: 10 };
+function viewQuiz() {
+  if (S.pref.quiz && Array.isArray(S.pref.quiz.chs)) { quizState.chs = S.pref.quiz.chs.filter(x => chOf(x)); quizState.n = S.pref.quiz.n || 10; }
+  return `<header class="page-head"><span class="eyebrow"><b>Quiz</b> · ${QUESTIONS.length} questions and calculations</span><h1>Right answers fizz, wrong ones settle.</h1><p>Pick chapters and a length. Questions you have not answered correctly yet come first.</p></header>
+  <div class="quiz plate" id="qHost"></div>`;
+}
+function afterQuiz() {
+  const host = $('#qHost');
+  const setup = () => {
+    host.dataset.sol = 'am';
+    host.innerHTML = `<div class="q-start">
+      <div class="q-setup"><span class="eyebrow">Chapters</span><div class="picks" id="qChs">${CHAPTERS.map(c => `<button type="button" class="pick" data-sol="${c.sol}" data-ch="${c.id}" aria-pressed="${quizState.chs.includes(c.id)}"><span class="mono">${pad(c.id)}</span>${c.short}</button>`).join('')}</div></div>
+      <div class="q-setup"><span class="eyebrow">Number of questions</span><div class="picks" id="qLen">${[5, 10, 20].map(n => `<button type="button" class="pick" data-n="${n}" aria-pressed="${quizState.n === n}">${n}</button>`).join('')}</div></div>
+      <button type="button" class="btn btn--fill btn--lg" id="qGo">Start quiz</button></div>`;
+    host.onclick = e => {
+      const c = e.target.closest('[data-ch]'), n = e.target.closest('[data-n]');
+      if (c) { const id = +c.dataset.ch, on = quizState.chs.includes(id); quizState.chs = on ? quizState.chs.filter(x => x !== id) : quizState.chs.concat(id); setPref('quiz', { chs: quizState.chs, n: quizState.n }); c.setAttribute('aria-pressed', !on); $('#qGo').disabled = !quizState.chs.length; }
+      if (n) { quizState.n = +n.dataset.n; setPref('quiz', { chs: quizState.chs, n: quizState.n }); $$('[data-n]', host).forEach(x => x.setAttribute('aria-pressed', x === n)); }
+      if (e.target.closest('#qGo')) { host.onclick = null; runQuiz(host, buildQuiz(quizState.chs, quizState.n), { again: setup }); }
+    };
+  };
+  setup();
+}
+
+const LAB = [['atom', 'Atom', 'ni'], ['ion', 'Ions', 'cy'], ['config', 'Configuration', 'am'], ['iso', 'Isotopes', 'co'], ['ld50', 'LD₅₀', 'mn'], ['excite', 'Excited state', 'cu']];
+let labTab = 'atom';
+function viewLab() {
+  if (S.pref.lab && LAB.some(t => t[0] === S.pref.lab)) labTab = S.pref.lab;
+  return `<header class="page-head"><span class="eyebrow"><b>Lab</b> · 6 tools</span><h1>Try it yourself.</h1><p>The same tools as in the chapters, in one place.</p></header>
+  <div class="tabs" role="tablist" aria-label="Tools">${LAB.map(t => `<button type="button" class="pick" role="tab" data-sol="${t[2]}" data-tab="${t[0]}" aria-selected="${labTab === t[0]}">${t[1]}</button>`).join('')}</div>
+  <div id="labHost"></div>`;
+}
+function afterLab() {
+  const host = $('#labHost');
+  const paint = () => { const t = LAB.find(x => x[0] === labTab); host.dataset.sol = t[2]; host.innerHTML = `<div data-w="${t[0]}"></div>`; mountWidgets(host); host.firstElementChild.style.animation = 'rise .45s var(--pour) both'; };
+  $('.tabs', view).addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; labTab = b.dataset.tab; setPref('lab', labTab); $$('[data-tab]', view).forEach(x => x.setAttribute('aria-selected', x === b)); paint(); });
+  paint();
+}
+
+/* ---------------------------------------------------------------- progress */
+function viewProfile() {
+  return `<header class="page-head"><span class="eyebrow"><b>Progress</b> · this browser</span><h1>Your progress.</h1></header><div id="profHost"></div>`;
+}
+function historyHTML() {
+  const runs = (S.runs || []).slice().reverse();
+  const answers = Object.values(S.qa || {}).reduce((a, x) => [a[0] + x[0], a[1] + x[1]], [0, 0]);
+  const cards = Object.values(S.ca || {}).reduce((a, x) => a + x[0] + x[1], 0);
+  const when = t => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return `<div class="prof-hist"><div class="prof-hist-head"><span class="eyebrow">History</span><span class="mono">${runs.length} quizzes · ${answers[0] + answers[1]} answers (${answers[0]} correct) · ${cards} card ratings</span></div>
+    ${runs.length ? `<ol class="prof-runs">${runs.slice(0, 8).map(r => `<li><span class="mono">${when(r.t)}</span><span class="prof-run-ch">${r.ch.map(c => pad(c)).join(' · ')}</span><span class="capillary" style="--v:${r.r / r.n}"><i></i></span><b>${r.r}/${r.n}</b></li>`).join('')}</ol>` : '<p class="w-note">Your first quiz result will show up here.</p>'}</div>`;
+}
+function paintProfile() {
+  const host = $('#profHost'); if (!host) return;
+  const t = total();
+  const solved = QUESTIONS.filter(q => S.q[q.id] === 1).length, known = CARDS.filter(c => S.c[c.id] === 1).length;
+  const read = CHAPTERS.reduce((a, c) => a + (S.read[c.id] || []).length, 0), secs = CHAPTERS.reduce((a, c) => a + c.sections.length, 0);
+  host.innerHTML = `<div class="prof plate">
+    <p class="w-note">Progress is saved only in this browser. Nothing is sent to a server, and clearing site data resets it.</p>
+    <div class="prof-stats">
+      <div class="stat"><b>${pct(t)}<small>%</small></b><span>mastered overall</span></div>
+      <div class="stat"><b>${read}<small>/ ${secs}</small></b><span>sections read</span></div>
+      <div class="stat"><b>${solved}<small>/ ${QUESTIONS.length}</small></b><span>questions correct</span></div>
+      <div class="stat"><b>${known}<small>/ ${CARDS.length}</small></b><span>cards you know</span></div></div>
+    <div class="prof-chs">${CHAPTERS.map(c => { const m = mastery(c.id); return `<a class="prof-ch" href="#p${c.id}" data-sol="${c.sol}"><span class="mono">${pad(c.id)}</span><span class="prof-ch-t">${c.short}</span><span class="capillary" style="--v:${m}"${m ? '' : ' data-empty="1"'}><i></i></span><span class="mono">${pct(m)} %</span></a>`; }).join('')}</div>
+    ${historyHTML()}
+  </div>`;
+}
+
+function viewLang() {
+  return `<header class="page-head"><span class="eyebrow"><b>Meniskus</b> · design language</span><h1>An interface that behaves like liquid in glass.</h1><p>The language was made for this app alone. Everything that measures progress is a vessel; everything you can press fills up.</p></header>
+  <div class="lang">
+    <section class="lang-sec"><h2>Three materials</h2>
+      <div class="principles">
+        <div class="tile plate"><span class="eyebrow">Surface</span><h4>Porcelain</h4><p>A cool white glazed plate with a sharp top edge and a rounded bottom. It carries text and tables and never competes with the content.</p></div>
+        <div class="tile plate"><span class="eyebrow">Vessel</span><h4>Borosilicate</h4><p>Glass is drawn with a double line: outer and inner wall. No blur and no frosted panels. It has an engraved measuring scale.</p></div>
+        <div class="tile plate"><span class="eyebrow">State</span><h4>Solution</h4><p>Colour is always a liquid with a surface. It gets darker with depth, because light travels further. In dark mode it fluoresces.</p></div>
+      </div></section>
+    <section class="lang-sec"><h2>Palette: seven solutions</h2><p>The colours are not picked by feel. Each is the colour of a real aqueous solution and belongs to one chapter.</p>
+      <div class="vials plate">${CHAPTERS.map(c => `<div class="vial" data-sol="${c.sol}">${vessel('tube', c.sol, 0.78)}<b>${c.solName}</b><span>${c.solFull.split(',')[1].trim().replace(' solution', '')}</span></div>`).join('')}</div>
+      <div class="swatches">${[['--bench', 'bench'], ['--plate', 'plate'], ['--plate-2', 'plate 2'], ['--bench-2', 'well'], ['--glass', 'glass'], ['--ink-3', 'ink 3'], ['--ink-2', 'ink 2'], ['--ink', 'ink']].map((s, i) => `<div class="swatch" style="background:var(${s[0]});color:var(${i > 3 ? '--plate' : '--ink'})">${s[1]}<br>${s[0]}</div>`).join('')}</div></section>
+    <section class="lang-sec"><h2>Typography</h2>
+      <div class="specimen plate"><div class="d">Level 0.17 mg</div><p class="b">Headings are set in condensed Bricolage Grotesque, body text in Instrument Sans. Numbers, units and scale marks are in Martian Mono, like the engraving on a measuring cylinder.</p><p class="m">1s² 2s² 2p⁶ · LD₅₀ = 8.5 mg/kg · A = Z + N · [Ar] 4s² 3d¹⁰ 4p¹</p></div></section>
+    <section class="lang-sec"><h2>Shape: the open vessel</h2><p>Every element has a tight top edge and a rounded bottom, like a beaker or a test tube. Pills and drops are reserved for labels and selection.</p>
+      <div class="demo plate"><button type="button" class="btn btn--fill">Filled button</button><button type="button" class="btn">Glass button</button><button type="button" class="pick" aria-pressed="true">Selected</button><button type="button" class="pick" aria-pressed="false">Not selected</button><span class="chip">CuSO₄(aq)</span><span class="capillary" style="--v:.62;width:140px"><i></i></span></div></section>
+    <section class="lang-sec"><h2>Motion: five verbs</h2>
+      <div class="principles">
+        <div class="tile plate"><h4>Pour</h4><p>The level rises with a slight overshoot. That is how every bit of progress shows.</p></div>
+        <div class="tile plate"><h4>Slosh</h4><p>On touch the liquid tilts and settles. The test tubes on the home page react to the pointer.</p></div>
+        <div class="tile plate"><h4>Fizz</h4><p>A correct answer releases bubbles.</p></div>
+        <div class="tile plate"><h4>Settle</h4><p>A wrong answer leaves a precipitate at the bottom.</p></div>
+        <div class="tile plate"><h4>Flood</h4><p>When you enter a chapter, its solution floods the screen and drains away.</p></div>
+      </div>
+      <div class="demo plate"><button type="button" class="btn btn--fill" id="demoFlood">Trigger a flood</button><button type="button" class="btn" id="demoPour">Fill the tubes</button></div></section>
+  </div>`;
+}
+function afterLang() {
+  $('#demoFlood').addEventListener('click', () => flood(pick(SOLS), () => {}));
+  $('#demoPour').addEventListener('click', () => $$('.vial .vessel').forEach((v, i) => { Liquid.set(v, 0.15); setTimeout(() => Liquid.set(v, rnd(.55, .95)), 350 + i * 90); }));
+}
+
+/* ---------------------------------------------------------------- routing */
+let keyHandler = null, pendingJump = null;
+function parseRoute() {
+  const h = (location.hash || '').slice(1);
+  const m = /^p([1-7])$/.exec(h);
+  if (m) return { name: 'p', ch: chOf(+m[1]) };
+  return { name: ['cards', 'quiz', 'lab', 'design', 'progress'].includes(h) ? h : 'home' };
+}
+function render(scrollTop = true) {
+  cleanup(); keyHandler = null;
+  const r = parseRoute();
+  const sol = r.name === 'p' ? r.ch.sol : 'am';
+  document.body.dataset.sol = sol;
+  view.innerHTML = r.name === 'p' ? viewChapter(r.ch) : r.name === 'cards' ? viewCards() : r.name === 'quiz' ? viewQuiz() : r.name === 'lab' ? viewLab() : r.name === 'design' ? viewLang() : r.name === 'progress' ? viewProfile() : viewHome();
+  mountWidgets(view);
+  if (r.name === 'p') afterChapter(r.ch); else if (r.name === 'cards') afterCards(); else if (r.name === 'quiz') afterQuiz(); else if (r.name === 'lab') afterLab(); else if (r.name === 'design') afterLang(); else if (r.name === 'progress') paintProfile(); else afterHome();
+  Liquid.scan(view);
+  refreshMeters();
+  const nav = r.name === 'p' || r.name === 'design' || r.name === 'progress' ? 'home' : r.name;
+  const links = $$('#dock a');
+  links.forEach((a, i) => { const on = a.dataset.nav === nav; if (on) { a.setAttribute('aria-current', 'page'); const d = $('#dockDrop'); if (d.style.getPropertyValue('--i') !== String(i)) { d.style.setProperty('--i', i); d.classList.remove('go'); void d.offsetWidth; d.classList.add('go'); } } else a.removeAttribute('aria-current'); });
+  if (scrollTop) {
+    if (pendingJump) { const t = document.getElementById(pendingJump); pendingJump = null; if (t) { t.scrollIntoView(); return; } }
+    window.scrollTo(0, 0);
+  }
+}
+function afterHome() {
+  const rack = $('#rack'); if (!rack) return;
+  const bar = $('.rack-bar', rack), v = $('.vessel', rack);
+  const place = () => { const r = rack.getBoundingClientRect(), b = v.getBoundingClientRect(); bar.style.setProperty('--bar-y', (b.top - r.top + b.height * 0.115) + 'px'); };
+  place(); const ro = new ResizeObserver(place); ro.observe(rack); observers.push(ro);
+  let lx = 0;
+  rack.addEventListener('pointermove', e => {
+    const dx = e.clientX - lx; lx = e.clientX;
+    if (Math.abs(dx) < 6) return;
+    const t = e.target.closest('.tube'); if (t) Liquid.kick($('.vessel', t), Math.min(1, Math.abs(dx) / 40) * 0.35);
+  });
+  rack.addEventListener('pointerenter', e => { lx = e.clientX; });
+  $$('.tube', rack).forEach(t => t.addEventListener('pointerenter', () => Liquid.kick($('.vessel', t), 0.5)));
+}
+
+const floodEl = $('#flood');
+let flooding = false;
+function flood(sol, mid) {
+  if (reduced() || flooding) { mid(); return; }
+  flooding = true;
+  floodEl.dataset.sol = sol; floodEl.className = 'flood'; void floodEl.offsetWidth; floodEl.classList.add('up');
+  setTimeout(() => {
+    mid();
+    requestAnimationFrame(() => { floodEl.classList.remove('up'); floodEl.classList.add('down'); setTimeout(() => { floodEl.className = 'flood'; flooding = false; }, 600); });
+  }, 480);
+}
+
+document.addEventListener('click', e => {
+  const a = e.target.closest('a');
+  if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  if (a.dataset.jump) { e.preventDefault(); const t = document.getElementById(a.dataset.jump); if (t) t.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' }); return; }
+  if (a.dataset.cards) { cardsState.ch = +a.dataset.cards; setPref('fc', cardsState.ch); return; }
+  if (a.dataset.flood) {
+    const href = a.getAttribute('href');
+    if (href === location.hash) return;
+    e.preventDefault();
+    flood(a.dataset.flood, () => { location.hash = href; });
+  }
+});
+document.addEventListener('keydown', e => { if (keyHandler) keyHandler(e); });
+window.addEventListener('hashchange', () => render());
+
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200); }
+$('#resetBtn').addEventListener('click', () => { $('#resetConfirm').hidden = false; $('#resetNo').focus(); });
+$('#resetNo').addEventListener('click', () => { $('#resetConfirm').hidden = true; });
+$('#resetYes').addEventListener('click', () => { S = blank(); save(); $('#resetConfirm').hidden = true; render(); toast('Progress cleared.'); });
+
+/* ------------------------------------------------------------------ start */
+$('#svgDefs').innerHTML = SOLS.map(s => `<linearGradient id="lg-${s}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--${s})"/><stop offset="1" style="stop-color:var(--${s}-deep)"/></linearGradient>`).join('');
+loadLocal();
+render();
+void sup;
+})();
+</script>
+</body>
+</html>
