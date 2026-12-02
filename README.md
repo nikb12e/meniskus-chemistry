@@ -4,7 +4,7 @@ An introductory chemistry study app in seven chapters, built around its own UI l
 
 **Live:** https://meniskus-chemistry.pages.dev
 
-![Meniskus Chemistry](site/og.png)
+![Meniskus Chemistry](docs/screenshot.webp)
 
 ## Features
 
